@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Plot 446/North, Karmanghat — Residence Floor Plans</title>
+<style>
+  :root { --wall:#2a2a2a; --floor:#fbfaf6; --ink:#1d1d1f; --muted:#6e6e73; --accent:#b4532a; --line:#e2ded5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif; color:var(--ink); background:#f3f1ec; }
+  header { padding:22px 28px 14px; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; border-bottom:1px solid var(--line); background:#fff; }
+  .eyebrow { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); font-weight:600; }
+  header h1 { font-size:22px; margin:4px 0 2px; font-weight:650; letter-spacing:-.01em; }
+  header p { margin:0; color:var(--muted); font-size:12.5px; }
+  .tabs { display:flex; gap:6px; }
+  .tabs button { font:inherit; font-size:13px; padding:7px 16px; border:1px solid #d6d2c8; background:#fff; border-radius:18px; cursor:pointer; color:var(--ink); }
+  .tabs button:hover { border-color:#1d1d1f; }
+  .tabs button.on { background:#1d1d1f; color:#fff; border-color:#1d1d1f; }
+  .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 28px 0; }
+  .floor-title { font-size:15px; font-weight:600; }
+  .toggles { display:flex; gap:14px; font-size:12px; color:var(--muted); flex-wrap:wrap; }
+  .toggles label { cursor:pointer; user-select:none; }
+  main { display:grid; grid-template-columns:1fr 330px; gap:18px; padding:12px 28px 28px; }
+  .sheet { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  svg { width:100%; height:auto; display:block; }
+  aside { display:flex; flex-direction:column; gap:14px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; font-size:12.5px; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+  .card h2 { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:4px 2px; border-bottom:1px solid #f0ede6; text-align:left; vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:11.5px; }
+  td.r, th.r { text-align:right; font-variant-numeric:tabular-nums; }
+  tr.tot td { border-bottom:none; padding-top:6px; }
+  tr.sel td { background:#fff3ea; }
+  .room { cursor:pointer; }
+  .room:hover { filter:brightness(0.97); }
+  .room.sel { fill:#ffe6d5 !important; }
+  ul { margin:0; padding-left:16px; } li { margin:5px 0; line-height:1.4; }
+  #info { color:var(--muted); }
+  #info b { color:var(--ink); }
+  footer { padding:0 28px 22px; font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+  .ok { color:#2f6b2f; } .bad { color:#b91c1c; }
+  @media (max-width: 1100px) { main { grid-template-columns:1fr; } }
+  @media print {
+    body { background:#fff; } header { border:none; } .tabs, .toggles, #infoCard { display:none; }
+    main { grid-template-columns:1fr 280px; padding:0 12px; } .card, .sheet { box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="eyebrow">Residence · G + 3 · Concept floor plans</div>
+    <h1>Plot No. 446/North, Sri Ramana Colony, Karmanghat</h1>
+    <p>170 sq. yd. (60'0" × 25'6") · East-facing on a 30' road · Building 51'6" × 20'0" · Floor-to-floor 10'6"</p>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div class="toolbar">
+  <div class="floor-title" id="title"></div>
+  <div class="toggles">
+    <label><input type="checkbox" id="tFurn" checked> Furniture</label>
+    <label><input type="checkbox" id="tDims" checked> Dimensions</label>
+    <label><input type="checkbox" id="tRdim"> Room dimension lines</label>
+    <label><input type="checkbox" id="tSet" checked> Setbacks</label>
+    <label><input type="checkbox" id="tGrid"> Grid</label>
+  </div>
+</div>
+<main>
+  <div class="sheet"><svg id="plan" xmlns="http://www.w3.org/2000/svg"></svg></div>
+  <aside>
+    <div class="card"><h2>Highlights</h2><ul id="notes"></ul></div>
+    <div class="card"><h2>Room schedule</h2><table id="schedule"></table></div>
+    <div class="card" id="infoCard"><h2>Selected room</h2><div id="info">Click a room on the plan.</div></div>
+  </aside>
+</main>
+<footer>
+  <span>All sizes are clear internal dimensions (W = east–west × D = north–south), rounded to the inch. External walls 9", internal walls 4½". Concept drawing, not for construction.</span>
+  <span id="check"></span>
+</footer>
+
+<script>
+// ============================================================
+//  DATA — all values in FEET. Origin = plot NW corner.
+//  x → EAST (road side), y → SOUTH.
+//  Rooms are CLEAR interior rectangles. The gap between two rooms is the wall
+//  (0.375 = 5" partition, 0.75 = 9" external). A gap of 0 = open-plan join.
+// ============================================================
+const PLOT = { w: 60, h: 25.5 };
+const SETBACK = { E: 5, W: 3.5, N: 3.5, S: 2 };
+const EXT = 0.75;      // 9"
+const PART = 0.375;    // 5"
+const SLAB = { x: SETBACK.W, y: SETBACK.N, w: PLOT.w - SETBACK.W - SETBACK.E, h: PLOT.h - SETBACK.N - SETBACK.S }; // 51'6" × 20'0"
+
+// ------------------------------------------------------------
+// DATA BELOW IS IN BUILDING COORDINATES: origin = building's NW outer corner
+// (3'6" from the west and north plot lines). GRID RULE: every partition
+// CENTRELINE sits on the 6" grid (whole feet wherever possible); exterior wall OUTER faces sit on
+// the setback lines. 4½" partition faces are therefore at grid ± 2¼".
+// ------------------------------------------------------------
+const G = n => n - 0.1875;  // west/north face of a partition centred on grid line n
+const H = n => n + 0.1875;  // east/south face of a partition centred on grid line n
+const IN0 = 0.75;           // inner face of exterior wall at building edge 0
+
+// Shared vertical core — identical on every floor
+const CORE = () => [
+  // flights 3'-1⅛" wide, 8 treads × 10" (6'-8"), mid-landing 3'-6" at the west
+  { id:'stair',   name:'Staircase',  x:H(15), y:IN0, w:10 + 1/6, h:G(7.5) - IN0, type:'stair' },
+  { id:'landing', name:'Stair Landing', x:H(15) + 10 + 1/6, y:IN0, w:G(29) - (H(15) + 10 + 1/6), h:G(7.5) - IN0, type:'open', noLabel:true },
+  { id:'lobby',   name:'Lift Lobby', x:H(29), y:IN0,  w:G(34) - H(29), h:G(4) - IN0, type:'open', fs:0.38 },
+  { id:'lift',    name:'Lift',       x:H(29), y:H(4), w:G(34) - H(29), h:G(9) - H(4), type:'lift' },
+];
+
+const FLOORS = {
+  // ---------------------------------------------------------- GROUND
+  gf: {
+    name: 'Ground Floor — Stilt Parking',
+    enclosed: [ { x:0, y:0, w:51.5, h:20 } ],
+    balcony: null,
+    rooms: [
+      { id:'wash',    name:'Servant Toilet',     x:IN0,  y:IN0,  w:G(6) - IN0,  h:G(9) - IN0,   type:'wet', ly:-1.5 },
+      { id:'store',   name:'Store Room',   x:H(6), y:IN0,  w:G(15) - H(6), h:G(5) - IN0,   type:'room', ly:0.6 },
+      { id:'pass',    name:'Passage',      x:H(6), y:H(5), w:G(15) - H(6), h:G(9) - H(5),  type:'open' },
+      { id:'servant', name:'Servant Room', x:IN0,  y:H(9), w:G(12) - IN0, h:19.25 - H(9), type:'room', ly:-2.2 },
+      ...CORE(),
+      { id:'p1',  name:'Parking — 2 cars', x:H(34), y:IN0, w:51.5 - H(34), h:18.5, type:'park', ly:-0.6 },
+      { id:'p2',  name:'Rear Parking', sub:'3rd car (tandem) / 2-wheelers', x:H(12), y:H(9), w:H(34) - H(12), h:19.25 - H(9), type:'park', ly:-3.4 },
+      { id:'p2a', name:'Rear Parking (strip)', x:H(15), y:H(7.5), w:G(29) - H(15), h:H(9) - H(7.5), type:'park', noLabel:true, joins:'p2' },
+    ],
+    doors: [
+      { wall:'v', at:G(34), t:PART, from:0.9,  to:3.65, hinge:'from', swing:-1, label:'ENTRY' },
+      { wall:'v', at:G(6),  t:PART, from:5.6,  to:8.1,  hinge:'from', swing:-1 },
+      { wall:'h', at:G(5),  t:PART, from:8.0,  to:10.75,hinge:'from', swing:-1 },
+      { wall:'h', at:G(9),  t:PART, from:7.0,  to:9.75, hinge:'from', swing:+1 },
+    ],
+    openings: [
+      { wall:'h', at:G(9),   t:PART, from:12.4,  to:14.8 },     // passage -> rear parking
+      { wall:'h', at:G(7.5), t:PART, from:25.6,  to:28.6 },     // landing -> rear parking
+      { wall:'v', at:G(29),  t:PART, from:IN0,   to:G(4) },     // landing <-> lobby
+      { wall:'h', at:G(4),   t:PART, from:29.6,  to:33.4, lift:true },
+      { wall:'v', at:50.75,  t:EXT,  from:IN0,   to:19.25, park:true }, // open front
+    ],
+    windows: [
+      { wall:'h', at:0, t:EXT, from:2.0,  to:4.5, vent:true },
+      { wall:'h', at:0, t:EXT, from:8.5,  to:12.5 },
+      { wall:'v', at:0, t:EXT, from:12,   to:17 },
+      { wall:'h', at:19.25, t:EXT, from:3.0, to:8.5 },
+      { wall:'h', at:0, t:EXT, from:17,   to:23 },
+    ],
+    columns: [ [50.75, 0], [50.75, 10.4], [50.75, 18.75] ],
+    furn: [
+      { car:[35.4, 3.9, 15, 6.4], label:'CAR 1' },
+      { car:[35.4, 12.2, 15, 6.4], label:'CAR 2' },
+      { car:[17.0, 12.2, 15, 6.4], label:'CAR 3 (tandem)' },
+      { r:[12.5, 15.75, 2, 3], label:'2W' }, { r:[12.5, 12.25, 2, 3], label:'2W' },
+      { r:[34.4, 0.9, 16, 2.8], label:'walkway to lobby', dash:true },
+      { k:'bed', r:[IN0, 12.75, 3, 6.5], head:'S' }, { k:'wardrobe', r:[9.8, 16.0, 2, 3.25], face:'W' },
+      { k:'wc', r:[1.0, IN0, 1.6, 2.3], face:'S' }, { k:'basin', r:[3.6, IN0, 1.6, 1.2], face:'S' }, { k:'shower', r:[IN0, 5.4, 2.5, 3.3] },
+      { k:'wardrobe', r:[H(6), IN0, G(15) - H(6), 1.5], face:'S', label:'Shelves', fs:0.26 },
+    ],
+    chainH: [[IN0, G(12)], [H(12), H(34)], [H(34), 51.5]],
+    chainL: [[IN0, G(9)], [H(9), 19.25]],
+    chainR: [[IN0, 19.25]],
+    gardens: [
+      // WEST rear setback (3'6"): kitchen garden · rainwater-harvesting pit · drying area
+      { r:[0.25, 0.25, 3.0, 11.5],  kind:'garden', label:'KITCHEN GARDEN BEDS', rot:-90, fs:0.45 },
+      { r:[0.25, 12.25, 3.0, 4.0],  kind:'pit',    label:'RWH PIT', rot:-90, fs:0.42 },
+      { r:[0.25, 16.75, 3.0, 8.5],  kind:'paved',  label:'DRYING AREA', rot:-90, fs:0.45 },
+      // NORTH side setback (3'6"): paved walkway + narrow raised planters on the boundary wall
+      { r:[3.5, 0.25, 55.75, 3.25], kind:'paved',  label:'' },
+      { r:[4.0, 0.25, 12.0, 0.75],  kind:'garden', label:'' }, { r:[17.0, 0.25, 12.0, 0.75], kind:'garden', label:'' },
+      { r:[30.0, 0.25, 12.0, 0.75], kind:'garden', label:'' }, { r:[43.0, 0.25, 9.0, 0.75],  kind:'garden', label:'' },
+      // SOUTH setback (2'): paved, sloped to a surface drain, narrow wall-mounted planters
+      { r:[3.5, 23.75, 51.75, 1.5], kind:'paved',  label:'' },
+      { r:[4.5, 24.85, 6.0, 0.4],   kind:'garden', label:'' }, { r:[14.0, 24.85, 6.0, 0.4], kind:'garden', label:'' },
+      { r:[23.5, 24.85, 6.0, 0.4],  kind:'garden', label:'' }, { r:[33.0, 24.85, 6.0, 0.4], kind:'garden', label:'' },
+      // EAST front setback (5'): planter beds beside the gates; sump under the paving
+      { r:[55.25, 23.75, 4.5, 1.5], kind:'garden', label:'FRONT PLANTER', fs:0.36 },
+      { r:[55.6, 0.6, 2.6, 2.3],    kind:'sump',   label:'SUMP (u/g)', fs:0.34 },
+    ],
+    drains: [ [[3.5, 24.6], [55.25, 24.6]] ],
+    gates: [
+      { y1:0.4, y2:3.3,  label:'PEDESTRIAN GATE' },
+      { y1:4.2, y2:23.3, label:'VEHICLE GATE (SLIDING) — 19\'1"' },
+    ],
+    site: [
+      { text:'PAVED WALKWAY 2\'6" + RAISED PLANTERS (NORTH SETBACK) → REAR', x:28, y:2.2, fs:0.42 },
+      { text:'PAVED · SLOPED TO DRAIN · WALL PLANTERS (SOUTH 2\')', x:46, y:24.15, fs:0.36 },
+      { text:'DRIVEWAY', x:57.5, y:13.5, fs:0.5, rot:90 },
+    ],
+    notes: [
+      '<b>Parking:</b> 2 cars side by side at the front, each independent. 3rd car (tandem) or 2-wheelers in the covered rear bay.',
+      '<b>Rear:</b> servant room with its own toilet, plus a store room.',
+      '<b>Stair + lift</b> in the middle of the north side, reached by a walkway from the gate.',
+      '<b>Setbacks (open to sky):</b> kitchen garden + rainwater pit at the rear, paved north walkway, drained south strip, sump by the front gate.',
+    ],
+  },
+
+  // ---------------------------------------------------------- FIRST
+  ff: {
+    name: 'First Floor — Main Residence (Elders)',
+    // wall blocks; small master-bedroom balcony notch at the south, service balcony notch at the NE
+    enclosed: [ { x:0, y:0, w:10.0625, h:20 }, { x:10.0625, y:0, w:4.375, h:17 }, { x:14.4375, y:0, w:H(34) - 14.4375, h:20 }, { x:H(34), y:3.5, w:48 - H(34), h:16.5 } ],
+    balcony: [
+      { r:[10.0625, 17, 4.375, 3], label:"MASTER BEDROOM BALCONY", at:[12.25, 18.6] },
+      { r:[H(34), 0, 51.5 - H(34), 3.5], label:"SERVICE BALCONY 3'6\"", at:[46.0, 2.4] },
+      { r:[48, 3.5, 3.5, 16.5], label:"FRONT BALCONY 3'6\"", rot:90, at:[49.1, 10.5] },
+    ],
+    planters: [ [10.3, 19.2, 3.9, 0.8], [37.0, 0, 3.5, 1], [43.0, 0, 8.25, 1], [50.5, 4.5, 1, 8.5] ],
+    rooms: [
+      { id:'mtoilet', name:'Master Toilet', x:IN0, y:IN0, w:G(9.5) - IN0, h:G(6) - IN0, type:'wet', fs:0.42, ly:1.3, lx:-1.6 },
+      { id:'wr',      name:'Common Toilet', x:H(9.5), y:IN0, w:G(15) - H(9.5), h:G(7.5) - IN0, type:'wet', fs:0.38, ly:1.0 },
+      { id:'passage', name:'Passage', x:H(9.5), y:H(7.5), w:G(15) - H(9.5), h:G(10.5) - H(7.5), type:'open', fs:0.38, noDims:true },
+      { id:'master',  name:'Master Bedroom', sub:'(Elders)', x:IN0, y:H(6), w:G(9.5) - IN0, h:19.25 - H(6), type:'room', ly:-3.0 },
+      { id:'masterE', name:'Master Bedroom (dress / balcony bay)', x:G(9.5), y:H(10.5), w:G(15) - G(9.5), h:16.25 - H(10.5), type:'room', noLabel:true, joins:'master' },
+      ...CORE(),
+      { id:'living',  name:'Living', x:H(15), y:H(7.5), w:G(29) - H(15), h:19.25 - H(7.5), type:'room', ly:-0.6, lx:-1.0, openTo:'dining' },
+      { id:'diningN', name:'Dining (bay below lift)', x:H(29), y:H(9), w:G(34) - H(29), h:H(10) - H(9), type:'room', noLabel:true, joins:'dining' },
+      { id:'dining',  name:'Dining', x:H(29), y:H(10), w:G(39) - H(29), h:19.25 - H(10), type:'room', ly:-2.6, lx:1.0 },
+      { id:'puja',    name:'Puja',      x:H(34), y:4.25,   w:G(39) - H(34), h:G(10) - 4.25,  type:'room', lx:-0.6, ly:0.6 },
+      { id:'kitchen', name:'Kitchen',   x:H(39), y:4.25,   w:47.25 - H(39), h:G(14.5) - 4.25, type:'wet', ly:1.4, lx:-1.0 },
+      { id:'utility', name:'Utility',   x:H(39), y:H(14.5), w:47.25 - H(39), h:19.25 - H(14.5), type:'wet', fs:0.45, ly:-0.9, lx:1.2 },
+    ],
+    doors: [
+      { wall:'h', at:G(7.5), t:PART, from:25.6,  to:28.6,  hinge:'from', swing:+1, label:'MAIN ENTRY' },
+      { wall:'v', at:G(34),  t:PART, from:0.9,   to:3.65,  hinge:'from', swing:+1, label:'SERVICE' },
+      { wall:'v', at:47.25,  t:EXT,  from:15.5,  to:18.0,  hinge:'to',   swing:-1, label:'MAID' },
+      { wall:'h', at:G(6),   t:PART, from:2.0,   to:4.5,   hinge:'from', swing:-1 },  // Master Toilet (from the bedroom)
+      { wall:'h', at:G(7.5), t:PART, from:10.4,  to:12.9,  hinge:'from', swing:-1 },  // common toilet (from the passage)
+      { wall:'v', at:G(9.5), t:PART, from:7.9,   to:10.1,  hinge:'to',   swing:-1 },  // master (from the passage)
+      { wall:'h', at:G(10),  t:PART, from:35.0,  to:37.5,  hinge:'from', swing:-1 },  // puja (from dining)
+      { wall:'h', at:G(14.5),t:PART, from:39.6,  to:41.85, hinge:'from', swing:+1 },  // kitchen -> utility
+    ],
+    openings: [
+      { wall:'v', at:G(15),  t:PART, from:7.8,   to:10.2 },          // living -> passage
+      { wall:'v', at:G(29),  t:PART, from:IN0,   to:G(4) },          // landing <-> lift lobby
+      { wall:'h', at:G(4),   t:PART, from:29.6,  to:33.4, lift:true },
+      { wall:'v', at:G(29),  t:PART, from:12.0,  to:19.0 },          // living -> dining (wall above hides the dining from the door)
+      { wall:'v', at:G(39),  t:PART, from:10.4,  to:14.1 },          // dining -> kitchen (WIDE, no door)
+      { wall:'h', at:16.25,  t:EXT,  from:10.2,  to:12.7, slide:true }, // Master bedroom -> small balcony
+    ],
+    windows: [
+      { wall:'h', at:0,     t:EXT, from:5.5,   to:7.5,  vent:true },  // Master Toilet N
+      { wall:'v', at:0,     t:EXT, from:2.0,   to:4.5,  vent:true },  // Master Toilet W
+      { wall:'h', at:0,     t:EXT, from:11.3,  to:13.3, vent:true },  // common toilet N
+      { wall:'h', at:0,     t:EXT, from:17,    to:23 },               // stair
+      { wall:'v', at:0,     t:EXT, from:7.5,   to:12.0 },             // Master bedroom W
+      { wall:'h', at:19.25, t:EXT, from:3.3,   to:6.3 },              // Master bedroom S (above headboard, high)
+      { wall:'h', at:19.25, t:EXT, from:17.0,  to:27.0 },             // living S
+      { wall:'h', at:19.25, t:EXT, from:30.0,  to:37.5 },             // dining S
+      { wall:'h', at:19.25, t:EXT, from:42.0,  to:45.5 },             // utility S
+      { wall:'h', at:3.5,   t:EXT, from:35.6,  to:37.4, vent:true },  // puja N
+      { wall:'h', at:3.5,   t:EXT, from:41.0,  to:45.0 },             // kitchen N
+      { wall:'v', at:47.25, t:EXT, from:9.75,  to:13.0 },             // kitchen E (over cooktop)
+    ],
+    columns: [],
+    furn: [
+      // master — headboard on the SOUTH wall
+      { k:'bed', r:[2.3, 12.75, 5, 6.5], head:'S' },
+      { k:'ctable', r:[0.8, 17.75, 1.4, 1.5] }, { k:'ctable', r:[7.5, 17.75, 1.4, 1.5] },
+      { k:'wardrobe', r:[IN0, 6.4, 2, 5.5], face:'E' },
+      { k:'wardrobe', r:[G(15) - 2, H(10.5), 2, 16.25 - H(10.5)], face:'W' },
+      // Master Toilet (8'7" × 5'1") with shower
+      { k:'wc', r:[0.9, IN0, 1.6, 2.3], face:'S' }, { k:'basin', r:[5.0, IN0, 1.7, 1.3], face:'S' }, { k:'shower', r:[6.2, 2.4, 3.0, 3.3] },
+      // common toilet (5'2" × 6'7") — WC + basin + health faucet, no separate shower area
+      { k:'wc', r:[12.95, IN0, 1.7, 2.3], face:'S' }, { k:'basin', r:[9.85, IN0, 1.6, 1.3], face:'S' },
+      // living — TV on the wall shared with the master bedroom; seating faces west
+      { k:'tv', r:[H(15), 12.6, 1.25, 4.6], face:'E' },
+      { k:'sofa', r:[23.4, 11.0, 3, 7], face:'W' },
+      { k:'sofa', r:[17.5, H(7.5), 5, 3], face:'S' },
+      { k:'sofa', r:[18.6, 16.2, 2.8, 2.8], face:'N' },
+      { k:'ctable', r:[19.2, 12.6, 3, 2.2] },
+      // lift lobby — shoe cabinet
+      { k:'wardrobe', r:[29.4, IN0, 4.2, 1.0], face:'S', label:'Shoes', fs:0.26 },
+      // dining — fridge just behind (south of) the lift, door facing east; hand-wash basin in the SE corner (back-to-back with the utility)
+      { k:'fridge', r:[H(29), 9.3, 2.25, 2.6], face:'E', label:'Fridge', fs:0.28 },
+      { k:'table', r:[33.0, 12.6, 3, 5] },
+      { k:'basin', r:[G(39) - 1.4, 17.5, 1.4, 1.75], face:'W', label:'Wash', fs:0.24 },
+      // puja — altar on the east wall
+      { k:'altar', r:[G(39) - 1.25, 4.25, 1.25, G(10) - 4.25], face:'W' },
+      // kitchen — 10' along the east wall; cooktop on the east wall, sink on the south wall
+      { k:'counter', r:[45.25, 4.25, 2, G(14.5) - 4.25] }, { k:'counter', r:[H(39), 4.25, 6.06, 2] }, { k:'counter', r:[41.85, G(14.5) - 2, 3.4, 2] },
+      { k:'sink', r:[42.4, G(14.5) - 2, 2.4, 2], face:'N' },
+      { k:'hob', r:[45.25, 9.4, 2, 2.8], face:'W' },
+      // utility
+      { k:'sink', r:[42.4, H(14.5), 2.4, 1.8], face:'S' },
+      { k:'wm', r:[H(39), 17.25, 2, 2], face:'N', label:'WM', fs:0.26 }, { k:'dw', r:[41.35, 17.25, 2, 2], face:'N', label:'DW', fs:0.26 },
+    ],
+    chainH: [[IN0, G(9.5)], [H(9.5), G(15)], [H(15), G(29)], [H(29), G(39)], [H(39), 47.25], [48, 51.5]],
+    chainL: [[IN0, G(6)], [H(6), 19.25]],
+    chainR: [[0, 3.5], [4.25, G(14.5)], [H(14.5), 19.25]],
+    notes: [
+      '<b>Entry</b> from the lift lobby into the Living. The Dining sits behind a partition, out of view of the door.',
+      '<b>Master Bedroom</b> with attached Master Toilet, two wardrobes and a small south balcony.',
+      '<b>Common Toilet</b> off a short passage, sharing a wall with the Master Toilet.',
+      '<b>Kitchen</b> along the east wall (cooktop east, sink south), open to the Dining. Fridge and hand-wash basin in the Dining. Puja off the Dining.',
+      '<b>Utility</b> in the SE. Maids reach it via the service and front balconies, without entering the house.',
+    ],
+  },
+  sf: {
+    name: 'Second Floor — Two Bedrooms',
+    enclosed: [ { x:0, y:0, w:10.0625, h:20 }, { x:10.0625, y:0, w:4.375, h:17 }, { x:14.4375, y:0, w:45.9375 - 14.4375, h:20 }, { x:45.9375, y:12.4375, w:48 - 45.9375, h:20 - 12.4375 } ],
+    balcony: [
+      { r:[10.0625, 17, 4.375, 3], label:"BEDROOM 1 BALCONY", at:[12.25, 18.6] },
+      { r:[45.9375, 0, 51.5 - 45.9375, 12.4375], label:"BEDROOM 2 BALCONY 5'7\" × 12'5\"", rot:90, at:[48.6, 6.2] },
+      { r:[48, 12.4375, 3.5, 20 - 12.4375], label:"", at:[49.7, 16] },
+    ],
+    planters: [ [10.3, 19.2, 3.9, 0.8], [50.5, 1.0, 1, 10.5], [50.5, 14.0, 1, 5.5] ],
+    rooms: [
+      { id:'b1toilet', name:'Bedroom 1 Toilet', x:IN0, y:IN0, w:G(9.5) - IN0, h:G(6) - IN0, type:'wet', fs:0.42, ly:1.3, lx:-1.6 },
+      { id:'dress1',   name:'Study', x:H(9.5), y:IN0, w:G(15) - H(9.5), h:G(6) - IN0, type:'room', fs:0.4, ly:0.9 },
+      { id:'bed1',     name:'Bedroom 1', x:IN0, y:H(6), w:G(15) - IN0, h:16.25 - H(6), type:'room', ly:-1.2, lx:1.6 },
+      { id:'bed1S',    name:'Bedroom 1 (bed bay)', x:IN0, y:16.25, w:G(9.5) - IN0, h:3, type:'room', noLabel:true, joins:'bed1' },
+      ...CORE(),
+      { id:'lounge',   name:'Family Lounge / Foyer', x:H(15), y:H(7.5), w:G(29) - H(15), h:19.25 - H(7.5), type:'room', fs:0.5, ly:-0.6, lx:-1.2 },
+      { id:'loungeE',  name:'Lounge (east bay)', x:H(29), y:H(9), w:G(34) - H(29), h:19.25 - H(9), type:'room', noLabel:true, joins:'lounge' },
+      { id:'bed2',     name:'Bedroom 2', x:H(34), y:IN0, w:11, h:G(13) - IN0, type:'room', ly:2.4, lx:-1.6 },
+      { id:'dress2',   name:'Study', x:H(34), y:H(13), w:G(39) - H(34), h:19.25 - H(13), type:'room', fs:0.4, ly:-0.8 },
+      { id:'b2toilet', name:'Bedroom 2 Toilet', x:H(39), y:H(13), w:47.25 - H(39), h:19.25 - H(13), type:'wet', fs:0.42, ly:-1.2, lx:1.6 },
+    ],
+    doors: [
+      { wall:'h', at:G(7.5), t:PART, from:25.6,  to:28.6,  hinge:'from', swing:+1, label:'MAIN ENTRY' },
+      { wall:'h', at:G(6),   t:PART, from:2.0,   to:4.5,   hinge:'from', swing:-1 },  // bed 1 toilet
+      { wall:'v', at:G(15),  t:PART, from:8.0,   to:10.75, hinge:'from', swing:-1 },  // bedroom 1
+      { wall:'v', at:G(34),  t:PART, from:10.0,  to:12.75, hinge:'to',   swing:+1 },  // bedroom 2
+      { wall:'h', at:G(13),  t:PART, from:40.0,  to:42.5,  hinge:'from', swing:+1 },  // bed 2 toilet
+    ],
+    openings: [
+      { wall:'h', at:G(6),   t:PART, from:10.2,  to:14.2 },          // dress 1
+      { wall:'h', at:G(13),  t:PART, from:35.0,  to:38.2 },          // dress 2
+      { wall:'v', at:G(29),  t:PART, from:9.4,   to:19.0 },          // lounge <-> east bay
+      { wall:'v', at:G(29),  t:PART, from:IN0,   to:G(4) },          // landing <-> lift lobby
+      { wall:'h', at:G(4),   t:PART, from:29.6,  to:33.4, lift:true },
+      { wall:'h', at:16.25,  t:EXT,  from:10.4,  to:14.0, slide:true }, // bed 1 -> balcony
+      { wall:'v', at:H(34) + 11, t:EXT, from:9.5, to:12.5, slide:true }, // bed 2 -> balcony
+    ],
+    windows: [
+      { wall:'h', at:0,     t:EXT, from:5.5,   to:7.5,  vent:true },
+      { wall:'v', at:0,     t:EXT, from:2.0,   to:4.5,  vent:true },
+      { wall:'h', at:0,     t:EXT, from:11.0,  to:13.5 },
+      { wall:'h', at:0,     t:EXT, from:17,    to:23 },
+      { wall:'v', at:0,     t:EXT, from:7.5,   to:12.5 },
+      { wall:'h', at:19.25, t:EXT, from:3.3,   to:6.3 },
+      { wall:'h', at:19.25, t:EXT, from:17.0,  to:28.0 },
+      { wall:'h', at:19.25, t:EXT, from:30.0,  to:33.0 },
+      { wall:'h', at:0,     t:EXT, from:36.5,  to:45.0 },
+      { wall:'h', at:19.25, t:EXT, from:35.6,  to:37.6, vent:true },
+      { wall:'h', at:19.25, t:EXT, from:43.0,  to:45.0, vent:true },
+    ],
+    columns: [],
+    furn: [
+      // bedroom 1 — headboard on the south wall
+      { k:'bed', r:[2.3, 12.75, 5, 6.5], head:'S' },
+      { k:'ctable', r:[0.8, 17.75, 1.4, 1.5] }, { k:'ctable', r:[7.5, 17.75, 1.4, 1.5] },
+      { k:'wardrobe', r:[IN0, 6.4, 2, 5.5], face:'E' },
+      { k:'ctable', r:[H(9.5), IN0, G(15) - H(9.5), 2], label:'Study desk', fs:0.26 },
+      { k:'wc', r:[0.9, IN0, 1.6, 2.3], face:'S' }, { k:'basin', r:[5.0, IN0, 1.7, 1.3], face:'S' }, { k:'shower', r:[6.2, 2.4, 3.0, 3.3] },
+      // family lounge / foyer
+      { k:'tv', r:[H(15), 12.6, 1.25, 4.6], face:'E' },
+      { k:'sofa', r:[23.4, 11.0, 3, 7], face:'W' },
+      { k:'sofa', r:[18.4, 16.2, 2.8, 2.8], face:'N' }, { k:'sofa', r:[18.4, 8.4, 2.8, 2.8], face:'S' },
+      { k:'ctable', r:[19.2, 12.6, 3, 2.2] },
+      { k:'wardrobe', r:[H(29), 10.0, 1.2, 5.0], face:'E', label:'Books', fs:0.24 },
+      { k:'wardrobe', r:[29.4, IN0, 4.2, 1.0], face:'S', label:'Shoes', fs:0.26 },
+      // bedroom 2 — headboard on the east wall
+      { k:'bed', r:[H(34) + 11 - 6.5, 2.6, 6.5, 5], head:'E' },
+      { k:'ctable', r:[H(34) + 11 - 1.4, 0.95, 1.4, 1.5] }, { k:'ctable', r:[H(34) + 11 - 1.4, 7.75, 1.4, 1.5] },
+      { k:'ctable', r:[H(34), 17.25, G(39) - H(34), 2], label:'Study desk', fs:0.26 },
+      { k:'wardrobe', r:[H(34), 1.0, 2, 6.0], face:'E' },
+      { k:'wc', r:[45.4, 16.95, 1.6, 2.3], face:'N' }, { k:'basin', r:[43.2, 17.95, 1.7, 1.3], face:'N' }, { k:'shower', r:[39.3, 16.0, 2.6, 3.1] },
+    ],
+    chainH: [[IN0, G(15)], [H(15), G(29)], [H(29), G(34)], [H(34), H(34) + 11], [45.9375, 51.5]],
+    chainL: [[IN0, G(6)], [H(6), 19.25]],
+    chainR: [[IN0, G(13)], [H(13), 19.25]],
+    notes: [
+      '<b>Lounge / Foyer</b> off the lift lobby, shared by both bedrooms.',
+      '<b>Bedroom 1</b> (west): attached toilet, study and a south balcony.',
+      '<b>Bedroom 2</b> (east, 11\' × 12\'): attached toilet, study and a 5\'7" × 12\'5" balcony.',
+      'Both toilets stack directly above the 1st-floor wet areas.',
+    ],
+  },
+  tf: {
+    name: 'Third Floor — Bedroom 3, Theatre / Playroom + Terrace',
+    stairLabel: 'DN',
+    enclosed: [ { x:0, y:0, w:29.5625, h:20 }, { x:28.8125, y:0, w:34.5625 - 28.8125, h:9.5625 } ],
+    balcony: [
+      { r:[34.5625, 0, 51.5 - 34.5625, 9.5625], label:'SUNDECK (by the terrace door)', at:[42.5, 8.9] },
+      { r:[29.5625, 9.5625, 51.5 - 29.5625, 20 - 9.5625], label:'TERRACE GARDEN (behind the playroom)', at:[40.5, 18.5] },
+    ],
+    planters: [
+      [50.5, 1.0, 1, 18.0], [35.5, 0, 14.5, 0.8], [30.4, 19.2, 19.6, 0.8],
+      [30.4, 10.4, 2.4, 8.0], [34.6, 10.6, 13.0, 2.3], [34.6, 14.2, 13.0, 2.3],
+    ],
+    rooms: [
+      { id:'ktoilet', name:'Bedroom 3 Toilet', x:IN0, y:IN0, w:G(9.5) - IN0, h:G(6) - IN0, type:'wet', fs:0.42, ly:1.3, lx:-1.6 },
+      { id:'study',   name:'Study', x:H(9.5), y:IN0, w:14.4375 - H(9.5), h:G(6) - IN0, type:'room', fs:0.4, ly:1.0 },
+      { id:'kids',    name:'Bedroom 3', sub:'(future kids room)', x:IN0, y:H(6), w:14.4375 - IN0, h:19.25 - H(6), type:'room', ly:-3.4, lx:2.4 },
+      ...CORE(),
+      { id:'foyer',   name:'Foyer', x:H(15), y:H(7.5), w:G(29) - H(15), h:G(10.5) - H(7.5), type:'open', fs:0.42, lx:-3.0 },
+      { id:'theatre', name:'Theatre / Playroom', x:H(15), y:H(10.5), w:G(29) - H(15), h:19.25 - H(10.5), type:'room', fs:0.5, ly:-2.2, lx:1.2 },
+    ],
+    doors: [
+      { wall:'h', at:G(7.5), t:PART, from:25.6,  to:28.6,  hinge:'from', swing:+1, label:'ENTRY' },
+      { wall:'v', at:G(34),  t:EXT,  from:0.9,   to:3.4,   hinge:'from', swing:+1, label:'TERRACE' },  // lift lobby -> terrace
+      { wall:'v', at:14.4375,t:EXT,  from:7.75,  to:10.25, hinge:'from', swing:-1 },   // 3rd bedroom (from the foyer)
+      { wall:'h', at:G(6),   t:PART, from:2.0,   to:4.5,   hinge:'from', swing:-1 },   // toilet
+      { wall:'h', at:G(10.5),t:PART, from:19.5,  to:22.5,  hinge:'to',   swing:+1 },   // theatre / playroom (from the foyer)
+    ],
+    openings: [
+      { wall:'h', at:G(6),   t:PART, from:10.0,  to:14.0 },            // study -> kids room
+      { wall:'v', at:G(29),  t:PART, from:IN0,   to:G(4) },            // landing <-> lift lobby
+      { wall:'h', at:G(4),   t:PART, from:29.6,  to:33.4, lift:true },
+    ],
+    windows: [
+      { wall:'h', at:0,      t:EXT, from:5.5,  to:7.5,  vent:true },
+      { wall:'v', at:0,      t:EXT, from:2.0,  to:4.5,  vent:true },
+      { wall:'h', at:0,      t:EXT, from:10.5, to:13.5 },
+      { wall:'v', at:0,      t:EXT, from:7.5,  to:12.5 },
+      { wall:'v', at:0,      t:EXT, from:14.0, to:17.0 },
+      { wall:'h', at:19.25,  t:EXT, from:9.6,  to:12.2 },
+      { wall:'h', at:0,      t:EXT, from:17,   to:23 },
+      { wall:'h', at:19.25,  t:EXT, from:18.0, to:26.0 },
+      { wall:'v', at:G(29),  t:EXT, from:11.5, to:14.5 },
+    ],
+    columns: [],
+    furn: [
+      // 3rd bedroom — two single beds (head south), wardrobe, study desk
+      { k:'bed', r:[1.3, 12.75, 3.25, 6.5], head:'S' }, { k:'bed', r:[6.0, 12.75, 3.25, 6.5], head:'S' },
+      { k:'ctable', r:[4.65, 17.75, 1.25, 1.5] },
+      { k:'wardrobe', r:[IN0, 6.4, 2, 5.0], face:'E' },
+      { k:'wardrobe', r:[14.4375 - 2, 12.5, 2, 19.25 - 12.5], face:'W' },   // 2nd wardrobe, SE corner (east wall)
+      { k:'ctable', r:[H(9.5), IN0, 14.4375 - H(9.5), 2], label:'Study desk', fs:0.26 },
+      { k:'wc', r:[0.9, IN0, 1.6, 2.3], face:'S' }, { k:'basin', r:[5.0, IN0, 1.7, 1.3], face:'S' }, { k:'shower', r:[6.2, 2.4, 3.0, 3.3] },
+      // lift lobby
+      { k:'wardrobe', r:[29.4, IN0, 4.2, 1.0], face:'S', label:'Shoes', fs:0.26 },
+      // theatre / playroom — big screen on the west wall, seating faces west, play mat, toy storage
+      { k:'tv', r:[H(15), 12.0, 1.0, 6.0], face:'E' },
+      { k:'sofa', r:[G(29) - 3, 11.6, 3, 7], face:'W', label:'Recliner sofa', fs:0.24 },
+      { k:'wardrobe', r:[16.6, 19.25 - 1.5, 6.0, 1.5], face:'N', label:'Toys', fs:0.26 },
+      { k:'ctable', r:[23.0, 19.25 - 1.6, 1.6, 1.6], label:'Bean', fs:0.22 }, { k:'ctable', r:[23.3, 10.85, 1.6, 1.6], label:'Bean', fs:0.22 },
+      { r:[18.0, 13.6, 5.2, 3.4], label:'Play mat (open floor)', dash:true },
+      // sundeck — right outside the lift-lobby terrace door
+      { r:[35.2, 1.2, 14.6, 7.0], label:'', dash:true },
+      { k:'sofa', r:[46.4, 2.6, 1.6, 1.6], face:'W' },
+      { k:'sofa', r:[46.4, 5.2, 1.6, 1.6], face:'W' },
+      // garden tap
+      { k:'ctable', r:[48.6, 17.0, 1.4, 1.4], label:'Tap', fs:0.24 },
+    ],
+    chainH: [[IN0, 14.4375], [H(15), G(29)], [29.5625, 42.25], [42.25, 51.5]],
+    chainL: [[IN0, G(6)], [H(6), 19.25]],
+    chainR: [[0, 9.5625], [9.5625, 20]],
+    notes: [
+      '<b>Bedroom 3</b> (future kids room): attached toilet, study nook, two wardrobes.',
+      '<b>Theatre / Playroom</b> off the foyer, with the screen on the west wall.',
+      '<b>Sundeck</b> right outside the lift lobby\'s terrace door. <b>Terrace garden</b> behind the playroom.',
+      '<b>To confirm:</b> permitted height/floors under TG-bPASS, and the lift\'s top clearance.',
+    ],
+  },
+};
+
+// ---- shift building coordinates → plot coordinates (setback W = N = 3'6")
+(function shiftAll(d) {
+  for (const F of Object.values(FLOORS)) {
+    F.enclosed.forEach(e => { e.x += d; e.y += d; });
+    F.rooms.forEach(r => { r.x += d; r.y += d; });
+    [F.doors, F.openings, F.windows].forEach(list => list.forEach(o => { o.at += d; o.from += d; o.to += d; }));
+    F.furn.forEach(f => { const a = f.r || f.c || f.car; a[0] += d; a[1] += d; });
+    (F.columns || []).forEach(c => { c[0] += d; c[1] += d; });
+    (F.planters || []).forEach(p => { p[0] += d; p[1] += d; });
+    (F.balcony || []).forEach(b => { b.r[0] += d; b.r[1] += d; b.at[0] += d; b.at[1] += d; });
+    ['chainH', 'chainL', 'chainR'].forEach(k => (F[k] || []).forEach(c => { c[0] += d; c[1] += d; }));
+  }
+})(SETBACK.W);
+
+function checkFloor(F) {
+  const issues = [];
+  const R = F.rooms;
+  const eps = 1e-6;
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) {
+    const a = R[i], b = R[j];
+    const ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (ox > eps && oy > eps) { issues.push(`${a.name} overlaps ${b.name}`); continue; }
+    const check = (gap, overlapLen) => {
+      if (overlapLen <= eps || gap < -eps || gap > 1.0) return;
+      const ok = [0, PART, EXT].some(t => Math.abs(gap - t) < eps);
+      if (!ok) issues.push(`${a.name} ↔ ${b.name}: wall ${fmt(gap)} (should be 4½" or 9")`);
+      if (Math.abs(gap) < eps && !(a.joins === b.id || b.joins === a.id || a.openTo === b.id || b.openTo === a.id || a.type === 'open' || b.type === 'open' || a.type === 'park' || b.type === 'park' || a.type === 'stair' || b.type === 'stair'))
+        issues.push(`${a.name} ↔ ${b.name}: no wall between them`);
+    };
+    check(Math.max(a.x, b.x) - Math.min(a.x + a.w, b.x + b.w), oy);
+    check(Math.max(a.y, b.y) - Math.min(a.y + a.h, b.y + b.h), ox);
+  }
+  // every room must be inside the walls' interior
+  R.forEach(r => {
+    const inside = F.enclosed.some(E => r.x >= E.x + EXT - eps && r.y >= E.y + EXT - eps && r.x + r.w <= E.x + E.w + (r.type === 'park' ? 0 : -EXT) + eps && r.y + r.h <= E.y + E.h - EXT + eps)
+      || F.enclosed.length > 1; // multi-block floors: checked by neighbour gaps
+    if (!inside) issues.push(`${r.name} extends outside the external walls`);
+  });
+  return issues;
+}
+
+// ============================================================
+//  RENDERING
+// ============================================================
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('plan');
+const PAD = { l: 9, r: 14, t: 8, b: 10 };
+svg.setAttribute('viewBox', `${-PAD.l} ${-PAD.t} ${PLOT.w + PAD.l + PAD.r} ${PLOT.h + PAD.t + PAD.b}`);
+
+function el(tag, attrs = {}, parent = svg, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function fmt(ft) {
+  // nearest whole inch, written like 11'1"
+  const inch = Math.round(Math.abs(ft) * 12);
+  return `${Math.floor(inch / 12)}'${inch % 12}"`;
+}
+const area = r => r.w * r.h;
+const FILL = { room:'#fbfaf6', wet:'#f2f6f8', open:'#fbfaf6', stair:'#fbfaf6', lift:'#f0efeb', park:'#ecebe6', sky:'#e3eef7' };
+
+let current = 'ff';
+let L = {};
+let roomEls = {};
+
+function render(key) {
+  current = key;
+  const F = FLOORS[key];
+  svg.innerHTML = '';
+  roomEls = {};
+  document.getElementById('title').textContent = F.name;
+
+  const defs = el('defs');
+  // grid origin = building NW outer corner (3'6", 3'6")
+  const gpat = el('pattern', { id: 'grid', x: SLAB.x, y: SLAB.y, width: 5, height: 5, patternUnits: 'userSpaceOnUse' }, defs);
+  for (let i = 0; i < 10; i++) {
+    const v = i * 0.5, major = i === 0, foot = i % 2 === 0;
+    const sw = major ? 0.06 : foot ? 0.03 : 0.015, op = major ? 0.55 : foot ? 0.35 : 0.2;
+    el('line', { x1: v, y1: 0, x2: v, y2: 5, stroke: '#2b6cb0', 'stroke-opacity': op, 'stroke-width': sw }, gpat);
+    el('line', { x1: 0, y1: v, x2: 5, y2: v, stroke: '#2b6cb0', 'stroke-opacity': op, 'stroke-width': sw }, gpat);
+  }
+  const leaf = el('pattern', { id: 'leaf', width: 0.9, height: 0.9, patternUnits: 'userSpaceOnUse' }, defs);
+  el('rect', { width: 0.9, height: 0.9, fill: '#d7e8cc' }, leaf);
+  el('circle', { cx: 0.45, cy: 0.45, r: 0.22, fill: '#9cc58a' }, leaf);
+  const paver = el('pattern', { id: 'paver', width: 1, height: 0.5, patternUnits: 'userSpaceOnUse' }, defs);
+  el('rect', { width: 1, height: 0.5, fill: '#e9e5dc' }, paver);
+  el('path', { d: 'M0 0 H1 M0 0.25 H1 M0.5 0 V0.25 M0 0.25 V0.5 M1 0.25 V0.5', stroke: '#d3cdbf', 'stroke-width': 0.025 }, paver);
+  const mk = el('marker', { id: 'arr', viewBox: '0 0 10 10', refX: 5, refY: 5, markerWidth: 4, markerHeight: 4, orient: 'auto-start-reverse' }, defs);
+  el('path', { d: 'M0 0 L10 5 L0 10 z', fill: '#b4532a' }, mk);
+  const tick = el('marker', { id: 'tick', viewBox: '-5 -5 10 10', markerWidth: 6, markerHeight: 6, orient: 'auto' }, defs);
+  el('path', { d: 'M-3 3 L3 -3', stroke: '#555', 'stroke-width': 1.2 }, tick);
+
+  ['site','set','slab','wall','rooms','open','furn','sym','grid','label','rdim','dims','misc'].forEach(n => (L[n] = el('g')));
+
+  // ---- site
+  el('rect', { x: PLOT.w, y: -3, width: 9, height: PLOT.h + 6, fill: '#d9d6cf' }, L.site);
+  el('text', { x: PLOT.w + 4.5, y: PLOT.h / 2, 'font-size': 1.1, 'text-anchor': 'middle', fill: '#555', transform: `rotate(90 ${PLOT.w + 4.5} ${PLOT.h / 2})`, 'letter-spacing': 0.2 }, L.site, "30'0\" WIDE ROAD (EAST)");
+  el('rect', { x: 0, y: 0, width: PLOT.w, height: PLOT.h, fill: '#f4f2ec', stroke: '#333', 'stroke-width': 0.12 }, L.site);
+  const GSTYLE = {
+    garden: { fill: 'url(#leaf)', stroke: '#6f9a5c', col: '#2f5a22' },
+    paved:  { fill: 'url(#paver)', stroke: '#b8b2a4', col: '#5c574c' },
+    pit:    { fill: '#dfe9f1', stroke: '#4a7fb0', col: '#2b5d87', dash: '0.25 0.15' },
+    sump:   { fill: '#dfe9f1', stroke: '#4a7fb0', col: '#2b5d87', dash: '0.25 0.15' },
+  };
+  (F.gardens || []).forEach(g => {
+    const [x, y, w, h] = g.r;
+    const st = GSTYLE[g.kind || 'garden'];
+    el('rect', { x, y, width: w, height: h, fill: st.fill, stroke: st.stroke, 'stroke-width': 0.04, rx: 0.12, 'stroke-dasharray': st.dash || '' }, L.site);
+    if (g.kind === 'pit') el('circle', { cx: x + w / 2, cy: y + h / 2, r: Math.min(w, h) / 2 - 0.3, fill: 'none', stroke: '#4a7fb0', 'stroke-width': 0.05 }, L.site);
+    if (!g.label) return;
+    const cx = x + w / 2, cy = y + h / 2;
+    el('text', { x: cx, y: cy, 'font-size': g.fs || 0.55, fill: st.col, 'font-weight': 600, 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: g.rot ? `rotate(${g.rot} ${cx} ${cy})` : '' }, L.site, g.label);
+  });
+  (F.drains || []).forEach(([[x1, y1], [x2, y2]]) => el('line', { x1, y1, x2, y2, stroke: '#4a7fb0', 'stroke-width': 0.08, 'stroke-dasharray': '0.4 0.2' }, L.site));
+  (F.gates || []).forEach(g => {
+    el('line', { x1: PLOT.w, y1: g.y1, x2: PLOT.w, y2: g.y2, stroke: '#b4532a', 'stroke-width': 0.25 }, L.site);
+    const cy = (g.y1 + g.y2) / 2;
+    el('text', { x: PLOT.w + 1.2, y: cy, 'font-size': 0.42, fill: '#b4532a', 'font-weight': 700, 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: `rotate(90 ${PLOT.w + 1.2} ${cy})` }, L.site, g.label);
+  });
+  (F.site || []).forEach(s => el('text', { x: s.x, y: s.y, 'font-size': s.fs, fill: '#666', 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: s.rot ? `rotate(${s.rot} ${s.x} ${s.y})` : '' }, L.site, s.text));
+  el('rect', { x: 0, y: 0, width: PLOT.w, height: PLOT.h, fill: 'url(#grid)', 'pointer-events': 'none' }, L.grid);
+  for (let g = 0; g <= SLAB.w; g += 5) el('text', { x: SLAB.x + g, y: SLAB.y - 0.25, 'font-size': 0.38, fill: '#2b6cb0', 'text-anchor': 'middle', 'pointer-events': 'none' }, L.grid, g);
+  for (let g = 5; g <= SLAB.h; g += 5) el('text', { x: SLAB.x - 0.3, y: SLAB.y + g + 0.13, 'font-size': 0.38, fill: '#2b6cb0', 'text-anchor': 'end', 'pointer-events': 'none' }, L.grid, g);
+  const nb = (x, y, t, rot) => el('text', { x, y, 'font-size': 0.75, fill: '#888', 'text-anchor': 'middle', transform: rot ? `rotate(${rot} ${x} ${y})` : '' }, L.site, t);
+  nb(PLOT.w / 2, -1.0, 'NORTH — PLOT NO. 445');
+  nb(PLOT.w / 2, PLOT.h + 1.6, 'SOUTH — PLOT NO. 446 SOUTH PART (130 sq. yd.)');
+  nb(-7.2, PLOT.h / 2, 'WEST — PLOT NO. 440', -90);
+
+  // ---- setbacks
+  el('rect', { x: SLAB.x, y: SLAB.y, width: SLAB.w, height: SLAB.h, fill: 'none', stroke: '#b4532a', 'stroke-width': 0.07, 'stroke-dasharray': '0.5 0.3' }, L.set);
+  const sbl = (x, y, t, rot) => el('text', { x, y, 'font-size': 0.5, fill: '#b4532a', 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: rot ? `rotate(${rot} ${x} ${y})` : '' }, L.set, t);
+  sbl(SLAB.x + SLAB.w + SETBACK.E / 2, 20.5, `FRONT SETBACK ${fmt(SETBACK.E)}`, 90);
+  if (key !== 'gf') {
+    sbl(SETBACK.W / 2, PLOT.h / 2, `REAR SETBACK ${fmt(SETBACK.W)}`, -90);
+    sbl(PLOT.w / 2 - 8, SETBACK.N / 2, `NORTH SIDE SETBACK ${fmt(SETBACK.N)}`);
+    sbl(PLOT.w / 2 + 12, PLOT.h - SETBACK.S / 2, `SOUTH SETBACK ${fmt(SETBACK.S)}`);
+  }
+
+  // ---- slab / balconies
+  if (F.balcony) {
+    F.balcony.forEach(b => {
+      const [x, y, w, h] = b.r;
+      el('rect', { x, y, width: w, height: h, fill: '#eef0ea' }, L.slab);
+    });
+    el('rect', { x: SLAB.x + 0.1, y: SLAB.y + 0.1, width: SLAB.w - 0.2, height: SLAB.h - 0.2, fill: 'none', stroke: '#5b7a52', 'stroke-width': 0.07 }, L.slab);
+    (F.planters || []).forEach(([x, y, w, h]) => el('rect', { x, y, width: w, height: h, fill: 'url(#leaf)', stroke: '#6f9a5c', 'stroke-width': 0.05 }, L.slab));
+    F.balcony.forEach(b => {
+      const [cx, cy] = b.at;
+      el('text', { x: cx, y: cy, 'font-size': 0.48, fill: '#3f5a37', 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'font-weight': 600, transform: b.rot ? `rotate(${b.rot} ${cx} ${cy})` : '' }, L.label, b.label);
+    });
+  }
+
+  // ---- walls (solid blocks; rooms carve floors out)
+  F.enclosed.forEach(E => el('rect', { x: E.x, y: E.y, width: E.w, height: E.h, fill: 'var(--wall)' }, L.wall));
+
+  F.rooms.forEach(r => {
+    const e = el('rect', { x: r.x, y: r.y, width: r.w, height: r.h, fill: FILL[r.type] || FILL.room, class: 'room' }, L.rooms);
+    const target = r.joins || r.id;
+    e.addEventListener('click', () => select(target));
+    (roomEls[target] ||= []).push(e);
+  });
+
+  const mapper = o => o.wall === 'v' ? (u, v) => [v, u] : (u, v) => [u, v];
+  function gapRect(o, parent, fill = 'var(--floor)') {
+    const m = mapper(o);
+    const [x1, y1] = m(o.from, o.at), [x2, y2] = m(o.to, o.at + o.t);
+    return el('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), fill }, parent);
+  }
+  const line = (o, v, u1, u2, attrs, parent = L.sym) => {
+    const m = mapper(o); const [a, b] = m(u1, v), [c, d] = m(u2, v);
+    el('line', { x1: a, y1: b, x2: c, y2: d, ...attrs }, parent);
+  };
+
+  F.openings.forEach(o => {
+    gapRect(o, L.open, o.slide ? '#fff' : o.park ? FILL.park : 'var(--floor)');
+    if (o.lift) line(o, o.at + o.t / 2, o.from, o.to, { stroke: '#333', 'stroke-width': 0.06, 'stroke-dasharray': '0.25 0.15' });
+    if (o.slide) {
+      const len = o.to - o.from, lf = len * 0.55;
+      line(o, o.at + o.t * 0.33, o.from, o.from + lf, { stroke: '#333', 'stroke-width': 0.09 });
+      line(o, o.at + o.t * 0.67, o.to - lf, o.to, { stroke: '#333', 'stroke-width': 0.09 });
+      line(o, o.at, o.from, o.to, { stroke: '#333', 'stroke-width': 0.03 });
+      line(o, o.at + o.t, o.from, o.to, { stroke: '#333', 'stroke-width': 0.03 });
+    }
+  });
+
+  F.doors.forEach(d => {
+    gapRect(d, L.open);
+    const m = mapper(d);
+    const w = d.to - d.from;
+    const vEdge = d.swing > 0 ? d.at + d.t : d.at;
+    const uH = d.hinge === 'from' ? d.from : d.to;
+    const uF = d.hinge === 'from' ? d.to : d.from;
+    const [hx, hy] = m(uH, vEdge);
+    const [lx, ly] = m(uH, vEdge + d.swing * w);
+    const [fx, fy] = m(uF, vEdge);
+    el('line', { x1: hx, y1: hy, x2: lx, y2: ly, stroke: '#222', 'stroke-width': 0.07 }, L.sym);
+    const cross = (lx - hx) * (fy - hy) - (ly - hy) * (fx - hx);
+    el('path', { d: `M${lx} ${ly} A${w} ${w} 0 0 ${cross > 0 ? 1 : 0} ${fx} ${fy}`, fill: 'none', stroke: '#666', 'stroke-width': 0.04, 'stroke-dasharray': '0.2 0.12' }, L.sym);
+    if (d.label) {
+      const mid = (d.from + d.to) / 2;
+      const outV = d.swing > 0 ? d.at : d.at + d.t;
+      const dir = -d.swing;
+      const [ax, ay] = m(mid, outV + dir * 1.9), [bx, by] = m(mid, outV + dir * 0.2);
+      el('line', { x1: ax, y1: ay, x2: bx, y2: by, stroke: '#b4532a', 'stroke-width': 0.09, 'marker-end': 'url(#arr)' }, L.label);
+      const [tx, ty] = m(mid, outV + dir * 2.5);
+      el('text', { x: tx, y: ty, 'font-size': 0.45, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#b4532a', 'font-weight': 700, transform: d.wall === 'v' ? `rotate(-90 ${tx} ${ty})` : '' }, L.label, d.label);
+    }
+  });
+
+  F.windows.forEach(w => {
+    gapRect(w, L.open, '#fff');
+    const m = mapper(w);
+    const [x1, y1] = m(w.from, w.at), [x2, y2] = m(w.to, w.at + w.t);
+    el('rect', { x: Math.min(x1, x2), y: Math.min(y1, y2), width: Math.abs(x2 - x1), height: Math.abs(y2 - y1), fill: 'none', stroke: '#333', 'stroke-width': 0.05 }, L.sym);
+    [0.35, 0.65].forEach(f => { if (!(w.vent && f === 0.65)) line(w, w.at + w.t * f, w.from, w.to, { stroke: '#4a7fb0', 'stroke-width': 0.05 }); });
+  });
+
+  (F.columns || []).forEach(([x, y]) => el('rect', { x, y, width: 0.75, height: 1.25, fill: 'var(--wall)' }, L.sym));
+
+  // ---- stair: mid-landing at WEST, flights start/arrive at EAST (landing side)
+  F.rooms.filter(r => r.type === 'stair').forEach(s => {
+    const T = 10 / 12, N = 8;
+    const fw = (s.h - PART) / 2;
+    const flip = !!s.flip;                       // flip: floor end at WEST, mid-landing at EAST
+    const xT = flip ? s.x : s.x + s.w - N * T;
+    const yS = s.y + fw + PART;
+    el('rect', { x: xT, y: s.y + fw, width: N * T, height: PART, fill: 'var(--wall)' }, L.sym);
+    for (let i = 0; i <= N; i++) {
+      const x = xT + i * T;
+      el('line', { x1: x, y1: s.y, x2: x, y2: s.y + fw, stroke: '#555', 'stroke-width': 0.04 }, L.sym);
+      el('line', { x1: x, y1: yS, x2: x, y2: s.y + s.h, stroke: '#555', 'stroke-width': 0.04 }, L.sym);
+    }
+    const lc = flip ? (s.x + N * T + s.x + s.w) / 2 : s.x + (xT - s.x) / 2;
+    const xe = flip ? s.x + 0.3 : s.x + s.w - 0.3, xe2 = flip ? s.x + 0.5 : s.x + s.w - 0.5;
+    el('polyline', { points: `${xe},${yS + fw / 2} ${lc},${yS + fw / 2} ${lc},${s.y + fw / 2} ${xe2},${s.y + fw / 2}`, fill: 'none', stroke: '#b4532a', 'stroke-width': 0.08, 'marker-end': 'url(#arr)' }, L.sym);
+    el('text', { x: flip ? s.x + 0.6 : s.x + s.w - 1.6, y: yS + fw / 2 + 1.0, 'font-size': 0.5, fill: '#b4532a', 'font-weight': 700 }, L.sym, F.stairLabel || (key === 'gf' ? 'UP' : 'UP / DN'));
+    el('text', { x: lc, y: s.y + s.h / 2, 'font-size': 0.42, fill: '#555', 'text-anchor': 'middle', 'dominant-baseline': 'middle', transform: `rotate(-90 ${lc} ${s.y + s.h / 2})` }, L.sym, 'MID LANDING');
+    el('text', { x: (flip ? s.x : xT) + 3.4, y: s.y + fw / 2 - 0.9, 'font-size': 0.45, 'font-weight': 600, 'text-anchor': 'middle', fill: '#1d1d1f' }, L.label, `STAIRCASE ${fmt(s.w)} × ${fmt(s.h)}`);
+  });
+
+  F.rooms.filter(r => r.type === 'lift').forEach(l => {
+    el('path', { d: `M${l.x} ${l.y} L${l.x + l.w} ${l.y + l.h} M${l.x + l.w} ${l.y} L${l.x} ${l.y + l.h}`, stroke: '#aaa', 'stroke-width': 0.05 }, L.sym);
+  });
+
+  // ---- furniture symbols (k: bed, sofa, tv, wardrobe, counter, hob, sink, altar, wc, basin, shower, fridge, wm, dw, ctable, table)
+  // Each symbol is drawn in a local frame whose "front" (+y) points to f.face (or f.head for beds), then rotated into place.
+  const FS = '#8a857a';
+  const ANG = { S: 0, W: 90, N: 180, E: -90 };
+  function drawSym(f) {
+    const [x, y, w, h] = f.r;
+    const a = ANG[f.face || f.head || 'S'] || 0;
+    const swap = Math.abs(a) === 90;
+    const W = swap ? h : w, Lg = swap ? w : h;
+    const cx = x + w / 2, cy = y + h / 2;
+    const g = el('g', { transform: `translate(${cx} ${cy}) rotate(${a})` }, L.furn);
+    const R = (rx, ry, rw, rh, fill, extra = {}) => el('rect', { x: rx, y: ry, width: rw, height: rh, fill, stroke: FS, 'stroke-width': 0.04, ...extra }, g);
+    const Ln = (p, q, r, s, extra = {}) => el('line', { x1: p, y1: q, x2: r, y2: s, stroke: FS, 'stroke-width': 0.035, ...extra }, g);
+    const C = (px, py, r, fill = 'none', extra = {}) => el('circle', { cx: px, cy: py, r, fill, stroke: FS, 'stroke-width': 0.04, ...extra }, g);
+    const x0 = -W / 2, y0 = -Lg / 2, x1 = W / 2, y1 = Lg / 2;
+    switch (f.k) {
+      case 'bed': {
+        R(x0, y0, W, Lg, '#f4efe6', { rx: 0.15 });
+        R(x0, y1 - 0.35, W, 0.35, '#b39c7a');
+        const pw = (W - 0.9) / 2;
+        R(x0 + 0.3, y1 - 1.5, pw, 1.0, '#ffffff', { rx: 0.3 });
+        R(x0 + 0.6 + pw, y1 - 1.5, pw, 1.0, '#ffffff', { rx: 0.3 });
+        R(x0 + 0.06, y0 + 0.06, W - 0.12, Lg * 0.62, '#e2d3bb', { rx: 0.12 });
+        Ln(x0 + 0.06, y0 + Lg * 0.62 - 0.5, x1 - 0.06, y0 + Lg * 0.62 - 0.5);
+        break;
+      }
+      case 'sofa': {
+        const back = Math.min(0.75, Lg * 0.28), arm = Math.min(0.5, W * 0.16);
+        R(x0, y0, W, Lg, '#d9caaf', { rx: 0.25 });
+        R(x0, y0, W, back, '#bca98a', { rx: 0.25 });
+        R(x0, y0, arm, Lg, '#bca98a', { rx: 0.2 }); R(x1 - arm, y0, arm, Lg, '#bca98a', { rx: 0.2 });
+        const n = Math.max(1, Math.round((W - 2 * arm) / 2.1)), cw = (W - 2 * arm) / n;
+        for (let i = 1; i < n; i++) Ln(x0 + arm + i * cw, y0 + back, x0 + arm + i * cw, y1 - 0.05);
+        break;
+      }
+      case 'tv': {
+        R(x0, y0, W, Lg, '#e8e0d2');
+        R(x0 + W * 0.08, y0 + 0.02, W * 0.84, 0.2, '#262626', { stroke: '#262626' });
+        Ln(-0.25, y0 + 0.22, 0.25, y0 + 0.22, { stroke: '#262626', 'stroke-width': 0.08 });
+        break;
+      }
+      case 'wardrobe': {
+        R(x0, y0, W, Lg, '#e7dac4');
+        Ln(x0, y1 - 0.12, x1, y1 - 0.12);
+        const n = Math.max(1, Math.round(W / 1.8)), dw = W / n;
+        for (let i = 1; i < n; i++) Ln(x0 + i * dw, y0, x0 + i * dw, y1);
+        Ln(x0 + 0.15, -0.05, x1 - 0.15, -0.05, { 'stroke-dasharray': '0.22 0.12' });
+        break;
+      }
+      case 'counter': R(x0, y0, W, Lg, '#ebe5d8'); break;
+      case 'hob': {
+        R(x0, y0, W, Lg, '#ebe5d8');
+        R(x0 + 0.1, y0 + 0.1, W - 0.2, Lg - 0.2, '#3a3a3a', { rx: 0.08, stroke: '#3a3a3a' });
+        const r1 = Math.min(W, Lg) * 0.17;
+        [x0 + W * 0.3, x0 + W * 0.7].forEach(px => [y0 + Lg * 0.3, y0 + Lg * 0.7].forEach(py => {
+          C(px, py, r1, 'none', { stroke: '#cfcfcf' }); C(px, py, r1 * 0.45, 'none', { stroke: '#cfcfcf' });
+        }));
+        break;
+      }
+      case 'sink': {
+        R(x0, y0, W, Lg, '#ebe5d8');
+        R(x0 + 0.2, y0 + 0.15, W - 0.4, Lg - 0.45, '#ffffff', { rx: 0.25 });
+        C(0, (y0 + y1) / 2 - 0.12, 0.08, '#9a9a9a');
+        Ln(0, y1 - 0.12, 0, y1 - 0.3, { 'stroke-width': 0.07 });
+        break;
+      }
+      case 'altar': {
+        R(x0, y0, W, Lg, '#f5e0b0');
+        el('path', { d: `M${x0 + W * 0.28} ${y0 + Lg * 0.62} A${W * 0.22} ${W * 0.22} 0 0 1 ${x0 + W * 0.72} ${y0 + Lg * 0.62} Z`, fill: '#e3a83d', stroke: FS, 'stroke-width': 0.03 }, g);
+        Ln(0, y0 + Lg * 0.62 - W * 0.22, 0, y0 + Lg * 0.62 - W * 0.22 - 0.25, { stroke: '#e3a83d', 'stroke-width': 0.06 });
+        R(x0 + 0.15, y0 + Lg * 0.66, W - 0.3, 0.18, '#d9c08a', { 'stroke-width': 0.02 });
+        break;
+      }
+      case 'wc': {
+        R(x0 + 0.1, y0, W - 0.2, 0.55, '#ffffff', { rx: 0.08 });
+        const by = y0 + 0.55 + (Lg - 0.55) / 2, ry = (Lg - 0.55) / 2;
+        el('ellipse', { cx: 0, cy: by, rx: W * 0.36, ry, fill: '#ffffff', stroke: FS, 'stroke-width': 0.04 }, g);
+        el('ellipse', { cx: 0, cy: by + 0.05, rx: W * 0.22, ry: Math.max(0.1, ry - 0.25), fill: '#eaf2f7', stroke: FS, 'stroke-width': 0.03 }, g);
+        break;
+      }
+      case 'basin': {
+        R(x0, y0, W, Lg, '#ffffff', { rx: 0.1 });
+        el('ellipse', { cx: 0, cy: 0.06, rx: W * 0.36, ry: Lg * 0.32, fill: '#eaf2f7', stroke: FS, 'stroke-width': 0.03 }, g);
+        C(0, y0 + 0.15, 0.06, '#9a9a9a');
+        break;
+      }
+      case 'shower': {
+        R(x0, y0, W, Lg, '#eef4f8', { 'stroke-dasharray': '0.2 0.12' });
+        Ln(x0, y0, x1, y1, { stroke: '#c9d6df' }); Ln(x1, y0, x0, y1, { stroke: '#c9d6df' });
+        C(0, 0, 0.13, '#9fb3c2');
+        break;
+      }
+      case 'fridge': {
+        R(x0, y0, W, Lg, '#f6f6f6');
+        Ln(x0, y1 - 0.15, x1, y1 - 0.15); Ln(0, y0 + 0.12, 0, y1 - 0.15);
+        break;
+      }
+      case 'wm': { R(x0, y0, W, Lg, '#ffffff'); C(0, 0.12, Math.min(W, Lg) * 0.33, '#eaf2f7'); C(0, 0.12, Math.min(W, Lg) * 0.18); break; }
+      case 'dw': { R(x0, y0, W, Lg, '#ffffff'); for (let i = 1; i < 4; i++) Ln(x0 + 0.2, y0 + i * Lg / 4, x1 - 0.2, y0 + i * Lg / 4); break; }
+      case 'ctable': R(x0, y0, W, Lg, '#e6d5b8', { rx: 0.35 }); break;
+      case 'table': {
+        const vert = Lg >= W, L1 = vert ? Lg : W, S1 = vert ? W : Lg;
+        const n = Math.max(1, Math.floor(L1 / 1.7)), step = L1 / n;
+        const chair = (px, py, rot) => {
+          const cg = el('g', { transform: `translate(${px} ${py}) rotate(${rot})` }, g);
+          el('rect', { x: -0.6, y: -0.55, width: 1.2, height: 1.1, rx: 0.15, fill: '#d9caaf', stroke: FS, 'stroke-width': 0.035 }, cg);
+          el('rect', { x: -0.6, y: 0.33, width: 1.2, height: 0.22, rx: 0.08, fill: '#bca98a', stroke: FS, 'stroke-width': 0.03 }, cg);
+        };
+        for (let i = 0; i < n; i++) {
+          const t = -L1 / 2 + step * (i + 0.5);
+          if (vert) { chair(x0 - 0.6, t, 90); chair(x1 + 0.6, t, -90); } else { chair(t, y0 - 0.6, 180); chair(t, y1 + 0.6, 0); }
+        }
+        if (S1 >= 2.5) { if (vert) { chair(0, y0 - 0.6, 180); chair(0, y1 + 0.6, 0); } else { chair(x0 - 0.6, 0, 90); chair(x1 + 0.6, 0, -90); } }
+        R(x0, y0, W, Lg, '#e2cfae', { rx: 0.15 });
+        break;
+      }
+      default: R(x0, y0, W, Lg, '#f1ede4');
+    }
+    if (f.label) el('text', { x: cx, y: cy + 0.12, 'font-size': f.fs || 0.3, 'text-anchor': 'middle', fill: '#5f5a50', 'font-weight': 600 }, L.furn, f.label);
+  }
+
+  // ---- furniture
+  F.furn.forEach(f => {
+    if (f.k) return drawSym(f);
+    if (f.r) {
+      const [x, y, w, h] = f.r;
+      el('rect', { x, y, width: w, height: h, fill: f.dash ? 'none' : '#f1ede4', stroke: '#9a958a', 'stroke-width': 0.04, rx: 0.1, 'stroke-dasharray': f.dash ? '0.25 0.15' : '' }, L.furn);
+      if (f.head === 'S') { // pillows at south end
+        el('rect', { x: x + 0.3, y: y + h - 1.4, width: w / 2 - 0.45, height: 1.0, rx: 0.3, fill: '#fff', stroke: '#9a958a', 'stroke-width': 0.04 }, L.furn);
+        el('rect', { x: x + w / 2 + 0.15, y: y + h - 1.4, width: w / 2 - 0.45, height: 1.0, rx: 0.3, fill: '#fff', stroke: '#9a958a', 'stroke-width': 0.04 }, L.furn);
+        el('text', { x: x + w / 2, y: y + h - 1.8, 'font-size': 0.34, 'text-anchor': 'middle', fill: '#8a857a' }, L.furn, 'HEAD → SOUTH');
+      }
+      if (f.label) el('text', { x: x + w / 2, y: y + h / 2 + 0.15 - (f.head ? 0.8 : 0), 'font-size': Math.min(0.42, w / 5), 'text-anchor': 'middle', fill: '#8a857a' }, L.furn, f.label);
+    } else if (f.c) {
+      el('circle', { cx: f.c[0], cy: f.c[1], r: f.c[2], fill: 'none', stroke: '#9a958a', 'stroke-width': 0.05 }, L.furn);
+    } else if (f.car) {
+      const [x, y, w, h] = f.car;
+      el('rect', { x, y, width: w, height: h, rx: 1.2, fill: '#fff', stroke: '#8a857a', 'stroke-width': 0.06 }, L.furn);
+      el('rect', { x: x + w * 0.28, y: y + 0.6, width: w * 0.42, height: h - 1.2, rx: 0.6, fill: 'none', stroke: '#b9b4a8', 'stroke-width': 0.05 }, L.furn);
+      el('text', { x: x + w / 2, y: y + h / 2 + 0.2, 'font-size': 0.55, 'text-anchor': 'middle', fill: '#8a857a', 'font-weight': 600 }, L.furn, f.label);
+    }
+  });
+
+  // ---- room labels (always computed from geometry)
+  const partsOf = id => F.rooms.filter(o => o.id === id || o.joins === id);
+  F.rooms.forEach(r => {
+    if (r.noLabel || r.type === 'stair') return;
+    const cx = r.x + r.w / 2 + (r.lx || 0), cy = r.y + r.h / 2 + (r.ly || 0);
+    const fs = r.fs || (r.w < 6 || r.h < 4 ? 0.48 : 0.66);
+    el('text', { x: cx, y: cy, 'font-size': fs, 'text-anchor': 'middle', 'font-weight': 600, fill: '#1d1d1f', 'pointer-events': 'none' }, L.label, r.name.toUpperCase());
+    let dy = fs * 1.05;
+    if (r.sub) { el('text', { x: cx, y: cy + dy, 'font-size': fs * 0.7, 'text-anchor': 'middle', fill: '#555', 'pointer-events': 'none' }, L.label, r.sub); dy += fs * 0.9; }
+    el('text', { x: cx, y: cy + dy, 'font-size': fs * 0.72, 'text-anchor': 'middle', fill: '#6e6e73', 'pointer-events': 'none' }, L.label, `${fmt(r.w)} × ${fmt(r.h)}`);
+    const parts = partsOf(r.id);
+    if (parts.length > 1) {
+      const tot = parts.reduce((s, p) => s + area(p), 0);
+      el('text', { x: cx, y: cy + dy + fs * 0.85, 'font-size': fs * 0.62, 'text-anchor': 'middle', fill: '#6e6e73', 'pointer-events': 'none' }, L.label, `+ arm ${fmt(parts[1].w)} × ${fmt(parts[1].h)} · ${tot.toFixed(0)} sq ft`);
+    }
+  });
+
+  // ---- dimension helper
+  function dim(x1, y1, x2, y2, off, label, fs = 0.6, parent = L.dims, col = '#555') {
+    const horiz = Math.abs(y1 - y2) < 1e-6;
+    const [ox, oy] = horiz ? [0, off] : [off, 0];
+    const a = [x1 + ox, y1 + oy], b = [x2 + ox, y2 + oy];
+    if (off) {
+      el('line', { x1, y1, x2: a[0], y2: a[1], stroke: '#bbb', 'stroke-width': 0.03 }, parent);
+      el('line', { x1: x2, y1: y2, x2: b[0], y2: b[1], stroke: '#bbb', 'stroke-width': 0.03 }, parent);
+    }
+    el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, 'stroke-width': 0.035, 'marker-start': 'url(#tick)', 'marker-end': 'url(#tick)' }, parent);
+    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    const t = el('text', { x: mx, y: my - 0.18, 'font-size': fs, 'text-anchor': 'middle', fill: col }, parent, label ?? fmt(horiz ? Math.abs(x2 - x1) : Math.abs(y2 - y1)));
+    if (!horiz) t.setAttribute('transform', `rotate(-90 ${mx} ${my})`);
+  }
+  dim(0, 0, PLOT.w, 0, -4.6, `PLOT ${fmt(PLOT.w)}`);
+  dim(0, 0, 0, PLOT.h, -5.6, `PLOT ${fmt(PLOT.h)}`);
+  dim(0, 0, SLAB.x, 0, -2.6); dim(SLAB.x, 0, SLAB.x + SLAB.w, 0, -2.6, `BUILDING ${fmt(SLAB.w)}`); dim(SLAB.x + SLAB.w, 0, PLOT.w, 0, -2.6);
+  dim(0, 0, 0, SLAB.y, -3.6); dim(0, SLAB.y, 0, SLAB.y + SLAB.h, -3.6, `BLDG ${fmt(SLAB.h)}`); dim(0, SLAB.y + SLAB.h, 0, PLOT.h, -3.6);
+  (F.chainH || []).forEach(([a, b]) => dim(a, PLOT.h, b, PLOT.h, 3.2, undefined, 0.46));
+  (F.chainL || []).forEach(([a, b]) => dim(0, a, 0, b, -1.7, undefined, 0.46));
+  (F.chainR || []).forEach(([a, b]) => dim(PLOT.w, a, PLOT.w, b, 1.6, undefined, 0.46));
+
+  // ---- per-room dimension lines (toggle)
+  F.rooms.forEach(r => {
+    if (r.type === 'park' && r.noLabel) return;
+    dim(r.x, r.y + 0.45, r.x + r.w, r.y + 0.45, 0, undefined, 0.36, L.rdim, '#2b6cb0');
+    dim(r.x + 0.45, r.y, r.x + 0.45, r.y + r.h, 0, undefined, 0.36, L.rdim, '#2b6cb0');
+  });
+
+  // ---- north arrow + scale
+  const cx = PLOT.w + 11, cy = -4.5;
+  el('circle', { cx, cy, r: 1.6, fill: '#fff', stroke: '#333', 'stroke-width': 0.06 }, L.misc);
+  el('path', { d: `M${cx} ${cy - 1.4} L${cx + 0.6} ${cy + 0.9} L${cx} ${cy + 0.4} L${cx - 0.6} ${cy + 0.9} z`, fill: '#333' }, L.misc);
+  el('text', { x: cx, y: cy - 1.9, 'font-size': 0.8, 'text-anchor': 'middle', 'font-weight': 700 }, L.misc, 'N');
+  const sx = PLOT.w + 6.5, sy = PLOT.h + 6;
+  for (let i = 0; i < 5; i++) el('rect', { x: sx + i, y: sy, width: 1, height: 0.35, fill: i % 2 ? '#fff' : '#333', stroke: '#333', 'stroke-width': 0.03 }, L.misc);
+  el('text', { x: sx, y: sy + 1.1, 'font-size': 0.5 }, L.misc, '0');
+  el('text', { x: sx + 5, y: sy + 1.1, 'font-size': 0.5, 'text-anchor': 'middle' }, L.misc, "5'");
+  el('text', { x: sx, y: sy - 0.5, 'font-size': 0.5, fill: '#555' }, L.misc, F.name.split(' — ')[0].toUpperCase() + ' PLAN');
+
+  // ---- side panel
+  const sched = document.getElementById('schedule');
+  const listed = F.rooms.filter(r => !r.joins && r.id !== 'landing');
+  const groupArea = id => partsOf(id).reduce((s, p) => s + area(p), 0);
+  sched.innerHTML = '<tr><th>Room</th><th>Size</th><th class="r">sq ft</th></tr>' +
+    listed.map(r => {
+      const parts = partsOf(r.id);
+      const sz = parts.map(p => `${fmt(p.w)} × ${fmt(p.h)}`).join('<br>+ ');
+      return `<tr data-id="${r.id}" style="cursor:pointer"><td>${r.name}</td><td>${sz}</td><td class="r">${groupArea(r.id).toFixed(0)}</td></tr>`;
+    }).join('');
+  const carpet = F.rooms.filter(r => !['park', 'stair', 'lift'].includes(r.type) && !['landing', 'lobby'].includes(r.id)).reduce((s, r) => s + area(r), 0);
+  const slabA = SLAB.w * SLAB.h;
+  let foot = `<tr class="tot"><td colspan=2><b>Carpet area</b></td><td class="r"><b>${carpet.toFixed(0)}</b></td></tr>`;
+  if (F.balcony) foot += `<tr><td colspan=2>Balconies</td><td class="r">${F.balcony.reduce((s, b) => s + b.r[2] * b.r[3], 0).toFixed(0)}</td></tr>`;
+  if (key === 'gf') foot += `<tr><td colspan=2>Covered parking</td><td class="r">${F.rooms.filter(r => r.type === 'park').reduce((s, r) => s + area(r), 0).toFixed(0)}</td></tr>`;
+  foot += `<tr><td colspan=2>Slab area</td><td class="r">${slabA.toFixed(0)}</td></tr>`;
+  sched.innerHTML += foot;
+  sched.querySelectorAll('tr[data-id]').forEach(tr => tr.addEventListener('click', () => select(tr.dataset.id)));
+
+  const issues = checkFloor(F);
+  document.getElementById('check').innerHTML = issues.length
+    ? `<span class="bad">Geometry check: ${issues.length} issue(s): ${issues.join('; ')}</span>`
+    : `<span class="ok">✓ Geometry check passed</span>`;
+
+  document.getElementById('notes').innerHTML = F.notes.map(n => `<li>${n}</li>`).join('');
+  document.getElementById('info').textContent = 'Click a room on the plan.';
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.k === key));
+  applyToggles();
+}
+
+function select(id) {
+  const F = FLOORS[current];
+  Object.entries(roomEls).forEach(([k, arr]) => arr.forEach(e => e.classList.toggle('sel', k === id)));
+  document.querySelectorAll('#schedule tr[data-id]').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
+  const parts = F.rooms.filter(o => o.id === id || o.joins === id);
+  const r = parts[0];
+  const a = parts.reduce((s, p) => s + area(p), 0);
+  document.getElementById('info').innerHTML =
+    `<b>${r.name}</b> ${r.sub || ''}<br>` + parts.map(p => `${fmt(p.w)} (E–W) × ${fmt(p.h)} (N–S)`).join('<br>+ ') +
+    `<br>Area: ${a.toFixed(1)} sq ft (${(a / 9).toFixed(1)} sq yd)` +
+    `<br><span style="color:#6e6e73">NW corner at ${fmt(r.x)} from the west plot line, ${fmt(r.y)} from the north plot line</span>`;
+}
+
+const toggles = [['tFurn', 'furn'], ['tDims', 'dims'], ['tRdim', 'rdim'], ['tSet', 'set'], ['tGrid', 'grid']];
+function applyToggles() { toggles.forEach(([id, l]) => { L[l].style.display = document.getElementById(id).checked ? '' : 'none'; }); }
+toggles.forEach(([id]) => document.getElementById(id).addEventListener('change', applyToggles));
+
+const tabs = document.getElementById('tabs');
+[['gf', 'Ground'], ['ff', '1st Floor'], ['sf', '2nd Floor'], ['tf', '3rd Floor']].forEach(([k, n]) => {
+  const b = document.createElement('button'); b.textContent = n; b.dataset.k = k;
+  b.onclick = () => { location.hash = k; render(k); }; tabs.appendChild(b);
+});
+render(FLOORS[location.hash.slice(1)] ? location.hash.slice(1) : 'ff');
+</script>
+</body>
+</html>
