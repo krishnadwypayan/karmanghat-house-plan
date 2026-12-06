@@ -211,7 +211,7 @@ const FLOORS = {
       { id:'wr',      name:'Common Toilet', x:H(9.5), y:IN0, w:G(15) - H(9.5), h:G(7.5) - IN0, type:'wet', fs:0.38, ly:1.0 },
       { id:'passage', name:'Passage', x:H(9.5), y:H(7.5), w:G(15) - H(9.5), h:G(11) - H(7.5), type:'open', fs:0.38, noDims:true },
       { id:'master',  name:'Master Bedroom', sub:'(Elders)', x:IN0, y:H(6), w:G(9.5) - IN0, h:19.25 - H(6), type:'room', ly:-3.0 },
-      { id:'masterE', name:'Master Bedroom (dress / balcony bay)', x:G(9.5), y:H(11), w:G(15) - G(9.5), h:15.25 - H(11), type:'room', noLabel:true, joins:'master' },
+      { id:'masterE', name:'Master Bedroom (sitting / balcony bay)', x:G(9.5), y:H(11), w:G(15) - G(9.5), h:15.25 - H(11), type:'room', noLabel:true, joins:'master' },
       ...CORE(),
       { id:'living',  name:'Living', x:H(15), y:H(7.5), w:G(29) - H(15), h:16 - H(7.5), type:'room', ly:-0.6, lx:-1.0, openTo:'dining' },
       { id:'livingB', name:'Living (south)', x:15.8125, y:16, w:G(29) - 15.8125, h:19.25 - 16, type:'room', noLabel:true, joins:'living', openTo:'dining' },
@@ -258,8 +258,9 @@ const FLOORS = {
       // master — headboard on the SOUTH wall
       { k:'bed', r:[2.3, 12.75, 5, 6.5], head:'S' },
       { k:'ctable', r:[0.8, 17.75, 1.4, 1.5] }, { k:'ctable', r:[7.5, 17.75, 1.4, 1.5] },
-      { k:'wardrobe', r:[IN0, 6.4, 2, 5.5], face:'E' },
-      { k:'wardrobe', r:[G(15) - 2, H(11), 2, 15.25 - H(11)], face:'W' },
+      { k:'wardrobe', r:[IN0, 6.4, 2, 6.2], face:'E' },
+      { k:'wardrobe', r:[12.3, H(11), G(15) - 12.3, 2], face:'S' },
+      { k:'sofa', r:[9.6, 11.4, 2.4, 2.4], face:'S', label:'Chair', fs:0.22 },
       // Master Toilet (8'7" × 5'1") with shower
       { k:'wc', r:[0.9, IN0, 1.6, 2.3], face:'S' }, { k:'basin', r:[5.0, IN0, 1.7, 1.3], face:'S' }, { k:'shower', r:[6.2, 2.4, 3.0, 3.3] },
       // common toilet (5'2" × 6'7") — WC + basin + health faucet, no separate shower area
@@ -291,7 +292,7 @@ const FLOORS = {
     chainR: [[0, 3.5], [4.25, G(14.5)], [H(14.5), 19.25]],
     notes: [
       '<b>Entry</b> from the lift lobby into the Living. The Dining sits behind a partition, out of view of the door.',
-      '<b>Master Bedroom</b> with attached Master Toilet, two wardrobes and a 5\' × 4\' south balcony.',
+      '<b>Master Bedroom</b> (~134 sq ft, 14\' wide across the sitting bay) with attached Master Toilet, two wardrobes and a 5\' × 4\' south balcony.',
       '<b>Common Toilet</b> off a short passage, sharing a wall with the Master Toilet.',
       '<b>Kitchen</b> along the east wall (cooktop east, sink south), open to the Dining. Fridge and hand-wash basin in the Dining. Puja off the Dining.',
       '<b>Utility</b> in the SE. Maids reach it via the service and front balconies, without entering the house.',
