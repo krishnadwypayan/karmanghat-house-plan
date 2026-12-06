@@ -955,9 +955,10 @@ toggles.forEach(([id]) => document.getElementById(id).addEventListener('change',
 const tabs = document.getElementById('tabs');
 [['gf', 'Ground'], ['ff', '1st Floor'], ['sf', '2nd Floor'], ['tf', '3rd Floor']].forEach(([k, n]) => {
   const b = document.createElement('button'); b.textContent = n; b.dataset.k = k;
-  b.onclick = () => { location.hash = k; render(k); }; tabs.appendChild(b);
+  b.onclick = () => render(k); tabs.appendChild(b);
 });
-render(FLOORS[location.hash.slice(1)] ? location.hash.slice(1) : 'gf');
+if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+render('gf');   // always open on the ground floor
 </script>
 </body>
 </html>
