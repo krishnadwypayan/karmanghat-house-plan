@@ -957,7 +957,7 @@ const tabs = document.getElementById('tabs');
   const b = document.createElement('button'); b.textContent = n; b.dataset.k = k;
   b.onclick = () => { location.hash = k; render(k); }; tabs.appendChild(b);
 });
-render(FLOORS[location.hash.slice(1)] ? location.hash.slice(1) : 'ff');
+render(FLOORS[location.hash.slice(1)] ? location.hash.slice(1) : 'gf');
 </script>
 </body>
 </html>
