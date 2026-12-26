@@ -51,7 +51,7 @@
   <div>
     <div class="eyebrow">Option B · Full plot · G + 3 · Concept floor plans · <a href="plot-446-north.html" style="color:inherit">earlier 170 sq yd plan →</a></div>
     <h1>Plot No. 446 (full), Sri Ramana Colony, Karmanghat</h1>
-    <p>300 sq. yd. (60'0" × 45'0") · East-facing on a 30' road · Building 44'0" × 28'0" (1,232 sq ft / floor) · West gap 6'0" · South garden 12'0" · Floor-to-floor 10'6"</p>
+    <p>300 sq. yd. (60'0" × 45'0") · East-facing on a 30' road · Building 44'0" × 29'0" (1,276 sq ft / floor) · West gap 6'0" · South garden 11'0" · Floor-to-floor 10'6"</p>
   </div>
   <div class="tabs" id="tabs"></div>
 </header>
@@ -90,7 +90,7 @@ const SETBACK = { E: 10, W: 5, N: 5, S: 5 };          // ASSUMED minimums — co
 const EXT = 0.75;      // 9"
 const PART = 0.375;    // 4½"
 // Building against the north / front setbacks, 6' light gap on the west, sunny garden on the SOUTH.
-const SLAB = { x: 6, y: SETBACK.N, w: 44, h: 28 };          // 44'0" × 28'0" = 1,232 sq ft per floor
+const SLAB = { x: 6, y: SETBACK.N, w: 44, h: 29 };          // 44'0" × 29'0" = 1,276 sq ft per floor
 
 // ------------------------------------------------------------
 // DATA BELOW IS IN BUILDING COORDINATES: origin = building's NW outer corner, x → east, y → south.
@@ -183,19 +183,19 @@ const FLOORS = {
     chainR: [[IN0, H(9.5)], [H(9.5), YS]],
     gardens: [
       // SOUTH GARDEN (12' × full length): beds + patio under the balcony, veg beds, path, lawn along the south wall
-      { r:[0.6, 33.3, 19.2, 3.0],  kind:'garden', label:'FLOWER BEDS', fs:0.5 },
-      { r:[20.0, 33.3, 14.0, 3.0], kind:'paved',  label:'GARDEN PATIO (off the sit-out)', fs:0.45 },
-      { r:[34.2, 33.3, 15.6, 3.0], kind:'garden', label:'HERBS · GREENS', fs:0.5 },
-      { r:[1.0, 36.6, 11.0, 3.1], kind:'garden', label:'VEG BEDS', fs:0.5 },
-      { r:[13.0, 36.6, 11.0, 3.1], kind:'garden', label:'VEG BEDS', fs:0.5 },
-      { r:[25.0, 36.6, 11.0, 3.1], kind:'garden', label:'VEG BEDS', fs:0.5 },
-      { r:[37.0, 36.6, 12.6, 3.1], kind:'garden', label:'VEG BEDS', fs:0.5 },
-      { r:[0.4, 40.0, 59.2, 2.6],  kind:'paved',  label:'' },
+      { r:[0.6, 34.3, 19.2, 2.6],  kind:'garden', label:'FLOWER BEDS', fs:0.5 },
+      { r:[20.0, 34.3, 14.0, 2.6], kind:'paved',  label:'GARDEN PATIO (off the sit-out)', fs:0.45 },
+      { r:[34.2, 34.3, 15.6, 2.6], kind:'garden', label:'HERBS · GREENS', fs:0.5 },
+      { r:[1.0, 37.2, 11.0, 2.9], kind:'garden', label:'VEG BEDS', fs:0.5 },
+      { r:[13.0, 37.2, 11.0, 2.9], kind:'garden', label:'VEG BEDS', fs:0.5 },
+      { r:[25.0, 37.2, 11.0, 2.9], kind:'garden', label:'VEG BEDS', fs:0.5 },
+      { r:[37.0, 37.2, 12.6, 2.9], kind:'garden', label:'VEG BEDS', fs:0.5 },
+      { r:[0.4, 40.4, 59.2, 2.3],  kind:'paved',  label:'' },
       { r:[0.6, 42.9, 49.2, 1.8],  kind:'garden', label:'LAWN · FRUIT SHRUBS ALONG THE SOUTH WALL', fs:0.42 },
-      { r:[50.4, 33.3, 9.2, 6.4],  kind:'garden', label:'FRONT GARDEN', fs:0.42 },
+      { r:[50.4, 34.3, 9.2, 5.8],  kind:'garden', label:'FRONT GARDEN', fs:0.42 },
       { r:[50.4, 42.9, 9.2, 1.8],  kind:'garden', label:'' },
       // EAST front setback (10'): driveway / court approach; sump in the NE
-      { r:[50.2, 5.2, 9.6, 27.8], kind:'paved', label:'' },
+      { r:[50.2, 5.2, 9.6, 28.8], kind:'paved', label:'' },
       { r:[55.4, 0.6, 3.6, 3.8],  kind:'sump',   label:'SUMP (u/g)', fs:0.34 },
       { r:[50.4, 0.4, 4.4, 4.2],  kind:'garden', label:'PLANTER', fs:0.36 },
       // NORTH side setback (5'): paved service path along the neighbour's wall
@@ -210,15 +210,15 @@ const FLOORS = {
     drains: [ [[6.0, 1.2], [50.0, 1.2]] ],
     gates: [
       { y1:14.0, y2:32.0, label:'VEHICLE GATE (SLIDING) — 18\'0"' },
-      { y1:39.8, y2:42.8, label:'GARDEN GATE' },
+      { y1:40.1, y2:43.0, label:'GARDEN GATE' },
     ],
     site: [
-      { text:'GARDEN PATH 2\'7" → REAR', x:28, y:41.4, fs:0.5 },
+      { text:'GARDEN PATH 2\'4" → REAR', x:28, y:41.6, fs:0.5 },
       { text:'DRIVEWAY', x:55, y:22, fs:0.55, rot:90 },
       { text:'PAVED SIDE PATH · DRAIN (NORTH 5\')', x:28, y:3.0, fs:0.45 },
     ],
     notes: [
-      '<b>South garden 12\' × 60\'</b> in full sun: flower beds and a patio under the balcony, vegetable beds, a path from the garden gate, and lawn and shrubs along the south wall.',
+      '<b>South garden 11\' × 60\'</b> in full sun: flower beds and a patio under the balcony, vegetable beds, a path from the garden gate, and lawn and shrubs along the south wall.',
       '<b>Parking:</b> 2 cars side by side with room to open the doors, plus an entry court for 2-wheelers leading to the lift lobby.',
       '<b>Covered sit-out</b> under the house, opening onto the garden patio. The stair lands right behind it.',
       '<b>West:</b> servant room, servant toilet, store room, and a garden store with its own door to the garden.',
@@ -233,74 +233,77 @@ const FLOORS = {
     balcony: [ { r:[0, SLAB.h, SLAB.w, 4], label:'GARDEN BALCONY — one long balcony along the south', at:[22, SLAB.h + 2.2] } ],
     planters: [ [0.4, SLAB.h + 3.15, 7.0, 0.7], [36.6, SLAB.h + 3.15, 7.0, 0.7] ],
     rooms: [
-      { id:'mtoilet', name:'Master Toilet', x:IN0, y:IN0, w:G(8) - IN0, h:G(11) - IN0, type:'wet', fs:0.4, ly:-1.6 },
-      { id:'dresser', name:'Dresser', x:H(8), y:IN0, w:G(14) - H(8), h:G(11) - IN0, type:'room', fs:0.4, lx:-0.9, ly:0.6 },
-      { id:'master',  name:'Master Bedroom', sub:'(Elders)', x:IN0, y:H(11), w:G(14) - IN0, h:YS - H(11), type:'room', ly:-2.6 },
+      { id:'mtoilet', name:'Master Toilet', x:IN0, y:IN0, w:G(14) - IN0, h:G(7) - IN0, type:'wet', fs:0.4, lx:-2.2, ly:0.9 },
+      { id:'master',  name:'Master Bedroom', sub:'(Elders)', x:IN0, y:H(13), w:G(14) - IN0, h:YS - H(13), type:'room', ly:-2.0 },
+      { id:'wpass',   name:'Master Bedroom (wardrobe passage)', x:IN0, y:H(7), w:G(7.5) - IN0, h:H(13) - H(7), type:'room', noLabel:true, joins:'master' },
       ...CORE(),
-      { id:'wr',      name:'Common Toilet', x:H(14), y:H(7.5), w:G(19.5) - H(14), h:G(14.5) - H(7.5), type:'wet', fs:0.32, ly:0.2 },
-      { id:'foyer',   name:'Foyer', x:H(19.5), y:H(7.5), w:G(28) - H(19.5), h:H(9.5) - H(7.5), type:'room', noLabel:true, joins:'dining' },
-      { id:'washb',   name:'Wash', x:H(14), y:H(14.5), w:H(19.5) - H(14), h:G(17) - H(14.5), type:'room', noLabel:true, joins:'dining' },
-      { id:'dining',  name:'Dining', x:H(19.5), y:H(9.5), w:G(33.5) - H(19.5), h:G(17) - H(9.5), type:'room', ly:-2.2, lx:3.0 },
-      { id:'living',  name:'Living', x:H(14), y:H(17), w:G(33.5) - H(14), h:YS - H(17), type:'room', ly:1.6, lx:-3.0 },
-      { id:'livingE', name:'Living (garden bay)', x:G(33.5), y:H(20), w:XE - G(33.5), h:YS - H(20), type:'room', noLabel:true, joins:'living' },
+      { id:'wr',      name:'Common Toilet', x:H(7.5), y:H(7), w:G(14) - H(7.5), h:G(13) - H(7), type:'wet', fs:0.32, ly:-0.6, lx:-0.6 },
+      { id:'foyer',   name:'Foyer', x:H(14), y:H(7.5), w:G(28) - H(14), h:G(13) - H(7.5), type:'room', fs:0.46, lx:-1.4, ly:0.4 },
+      { id:'living',  name:'Living', x:H(14), y:H(13), w:G(28) - H(14), h:YS - H(13), type:'room', ly:-2.2, lx:-0.6 },
+      { id:'dining',  name:'Dining', x:H(28), y:H(20), w:XE - H(28), h:YS - H(20), type:'room', ly:-2.4, lx:-2.2 },
+      { id:'diningN', name:'Dining (crockery bay)', x:H(28), y:H(9.5), w:G(33.5) - H(28), h:H(20) - H(9.5), type:'room', noLabel:true, joins:'dining' },
       { id:'kitchen', name:'Kitchen', x:H(33.5), y:H(9), w:XE - H(33.5), h:G(20) - H(9), type:'wet', ly:-0.6, lx:-0.4 },
       { id:'utility', name:'Utility', x:H(33.5), y:IN0, w:G(39) - H(33.5), h:G(9) - IN0, type:'wet', fs:0.4, ly:0.4, lx:-0.6 },
       { id:'puja',    name:'Puja', x:H(39), y:IN0, w:XE - H(39), h:G(9) - IN0, type:'room', fs:0.4, lx:-0.4, ly:1.4 },
     ],
     doors: [
-      { wall:'h', at:G(7.5),  t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'MAIN ENTRY' },
+      { wall:'h', at:G(7.5),  t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'MAIN ENTRY' },  // into the foyer
       { wall:'v', at:G(33.5), t:PART, from:1.0,  to:3.5,  hinge:'from', swing:+1 },                // utility: outside door from the lift lobby (maids)
       { wall:'h', at:G(9),    t:PART, from:34.0, to:36.1, hinge:'from', swing:+1 },                // utility: inside door from the kitchen
       { wall:'h', at:G(9),    t:PART, from:39.3, to:41.2, hinge:'to',   swing:-1 },                // puja (common door from the kitchen)
-      { wall:'v', at:G(19.5), t:PART, from:10.3, to:12.6, hinge:'from', swing:-1 },                // common toilet (door faces the dining / kitchen)
-      { wall:'v', at:G(14),   t:PART, from:17.6, to:20.4, hinge:'from', swing:-1 },                // master bedroom (from the living)
-      { wall:'v', at:G(8),    t:PART, from:2.0,  to:4.4,  hinge:'from', swing:-1 },                // master toilet (from the dresser)
+      { wall:'v', at:G(14),   t:PART, from:8.0,  to:10.4, hinge:'from', swing:-1 },                // common toilet (from the foyer)
+      { wall:'h', at:G(13),   t:PART, from:14.6, to:17.6, hinge:'from', swing:+1 },                // foyer -> living (far corner, away from the main door)
+      { wall:'v', at:G(14),   t:PART, from:16.6, to:19.4, hinge:'to',   swing:-1 },                // master bedroom (from the living)
+      { wall:'h', at:G(7),    t:PART, from:2.4,  to:4.8,  hinge:'from', swing:-1 },                // master toilet (from the wardrobe passage)
     ],
     openings: [
       ...CORE_OPEN(),
-      { wall:'h', at:G(11),   t:PART, from:8.6,  to:13.2 },            // master bedroom -> dresser
-      { wall:'v', at:G(33.5), t:PART, from:10.2, to:16.6 },            // dining -> kitchen (wide, no door)
-      { wall:'h', at:G(17),   t:PART, from:27.4, to:33.1 },            // dining -> living (east end, out of view of the door)
+      { wall:'v', at:G(28),   t:PART, from:21.0, to:27.6 },            // living <-> dining (wide, makes the L)
+      { wall:'h', at:G(20),   t:PART, from:35.8, to:41.0 },            // kitchen -> dining (wide, no door)
+      { wall:'v', at:G(33.5), t:PART, from:10.2, to:15.0 },            // kitchen -> crockery bay
       { wall:'h', at:YS, t:EXT, from:9.0,  to:12.8, slide:true },      // master -> balcony
-      { wall:'h', at:YS, t:EXT, from:18.0, to:26.0, slide:true },      // living -> balcony
-      { wall:'h', at:YS, t:EXT, from:36.0, to:41.0, slide:true },      // garden bay -> balcony
+      { wall:'h', at:YS, t:EXT, from:16.5, to:25.0, slide:true },      // living -> balcony
+      { wall:'h', at:YS, t:EXT, from:31.0, to:39.5, slide:true },      // dining -> balcony
     ],
     windows: [
       ...WEST_WIN(),
       { wall:'h', at:0,  t:EXT, from:34.0, to:35.9, vent:true },   // utility N
       { wall:'h', at:0,  t:EXT, from:40.0, to:42.4, vent:true },   // puja N
       { wall:'v', at:XE, t:EXT, from:11.0, to:14.4 },              // kitchen E
-      { wall:'v', at:XE, t:EXT, from:21.5, to:25.5 },              // garden bay E
-      { wall:'h', at:YS, t:EXT, from:27.0, to:32.5 },              // living S
+      { wall:'v', at:XE, t:EXT, from:21.5, to:26.5 },              // dining E
     ],
     columns: [],
     furn: [
       // master — 13'1" × 16'1", headboard on the south wall
       { k:'bed', r:[2.0, YS - 6.5, 5, 6.5], head:'S' },
       { k:'ctable', r:[0.85, YS - 1.4, 1.0, 1.4] }, { k:'ctable', r:[7.1, YS - 1.4, 1.1, 1.4] },
-      { k:'sofa', r:[0.9, 11.7, 2.6, 2.6], face:'E', label:'Reading', fs:0.22 },
-      { k:'wardrobe', r:[G(14) - 2, 1.0, 2, 7.6], face:'W' },
-      { k:'ctable', r:[8.4, IN0, 3.0, 1.5], label:'Dresser', fs:0.24 },
-      ...WTOILET(),
-      // common toilet (5'2" × 6'8")
-      { k:'wc', r:[H(14), G(14.5) - 2.3, 1.6, 2.3], face:'N' }, { k:'basin', r:[H(14), 8.0, 1.3, 1.6], face:'E' }, { k:'shower', r:[16.6, H(7.5), G(19.5) - 16.6, 2.5] },
-      { k:'basin', r:[15.4, H(14.5), 1.6, 1.3], face:'S', label:'Wash', fs:0.22 },
-      // foyer + dining (dining in the middle, between the toilet and the kitchen)
-      { k:'wardrobe', r:[19.9, H(7.5), 4.2, 1.0], face:'S', label:'Shoes', fs:0.22 },
-      { k:'table', r:[23.4, 11.7, 5, 3] },
-      // living — TV on the wall shared with the master bedroom; 3 + 2 + 1 seating; garden bay
-      { k:'tv', r:[H(14), 21.0, 1.25, 4.6], face:'E' },
-      { k:'sofa', r:[23.2, 19.6, 3, 7], face:'W' },
-      { k:'sofa', r:[16.2, 17.4, 4.2, 2.8], face:'S' },
-      { k:'sofa', r:[16.8, 24.2, 2.8, 2.8], face:'N' },
-      { k:'ctable', r:[17.2, 21.0, 3.0, 2.6] },
-      { k:'sofa', r:[36.2, 20.6, 2.6, 2.6], face:'S' }, { k:'sofa', r:[39.8, 20.6, 2.6, 2.6], face:'S' }, { k:'ctable', r:[38.0, 23.8, 2.2, 1.6] },
+      { k:'sofa', r:[0.9, 13.6, 2.6, 2.6], face:'E', label:'Reading', fs:0.22 },
+      // simple wardrobes along the walls — no separate dresser
+      { k:'wardrobe', r:[IN0, H(7), 2, 5.8], face:'E' },
+      { k:'wardrobe', r:[7.7, H(13), G(14) - 7.7, 2], face:'S' },
+      // master toilet 13'1" × 6'1" — roomy for elders: basin, WC, walk-in shower
+      { k:'basin', r:[IN0, 1.6, 1.3, 1.7], face:'E' }, { k:'wc', r:[6.2, IN0, 1.6, 2.3], face:'S' }, { k:'shower', r:[9.6, IN0, G(14) - 9.6, G(7) - IN0] },
+      // common toilet (6'2" × 5'8") — WC, basin, health faucet; door from the foyer
+      { k:'wc', r:[11.9, G(13) - 2.3, 1.6, 2.3], face:'N' }, { k:'basin', r:[H(7.5), 10.6, 1.3, 1.6], face:'E' },
+      // foyer — shoe cabinet + seat; the living door is in the far corner, out of line with the main door
+      { k:'wardrobe', r:[G(28) - 1.2, 8.0, 1.2, 4.6], face:'W', label:'Shoes', fs:0.22 },
+      { k:'ctable', r:[20.0, G(13) - 1.3, 2.8, 1.3], label:'Seat', fs:0.22 },
+      // living 13'8" × 14'1" — TV on the wall shared with the master bedroom; 3 + 2 + 1 seating
+      { k:'tv', r:[H(14), 21.4, 1.25, 4.6], face:'E' },
+      { k:'sofa', r:[23.8, 18.8, 3, 7], face:'W' },
+      { k:'sofa', r:[16.4, YS - 2.9, 4.2, 2.8], face:'N' },
+      { k:'sofa', r:[18.8, 13.6, 2.6, 2.6], face:'S' },
+      { k:'ctable', r:[17.6, 20.4, 3.0, 2.8] },
+      // dining 15'1" × 8'1" on the garden side + crockery bay (fridge, wash basin, crockery)
+      { k:'table', r:[33.0, 22.8, 5, 3] },
+      { k:'basin', r:[H(28), 10.4, 1.3, 1.6], face:'E', label:'Wash', fs:0.22 },
+      { k:'fridge', r:[H(28), 13.4, 2.3, 2.4], face:'E', label:'Fridge', fs:0.24 },
+      { k:'wardrobe', r:[H(28), 16.4, 1.5, 3.4], face:'E', label:'Crockery', fs:0.22 },
       // kitchen 9'7" × 10'8" — cooktop on the east wall, sink back-to-back with the utility
       { k:'counter', r:[XE - 2, H(9), 2, G(20) - H(9)] },
       { k:'hob', r:[XE - 2, 15.0, 2, 2.8], face:'W' },
       { k:'counter', r:[36.3, H(9), 39.2 - 36.3, 2] }, { k:'sink', r:[36.5, H(9), 2.4, 2], face:'S' },
-      { k:'counter', r:[36.2, G(20) - 2, XE - 2 - 36.2, 2] },
-      { k:'fridge', r:[H(33.5), G(20) - 2.4, 2.3, 2.4], face:'E', label:'Fridge', fs:0.26 },
+      { k:'counter', r:[H(33.5), 15.4, 2, G(20) - 15.4] },
       // utility 5'2" × 8'1" — outside door for the maids + inside door from the kitchen
       { k:'wm', r:[36.3, IN0, 2, 2], face:'S', label:'WM', fs:0.26 },
       { k:'dw', r:[G(39) - 2, 3.0, 2, 2], face:'W', label:'DW', fs:0.26 },
@@ -309,15 +312,15 @@ const FLOORS = {
       // puja — altar on the east wall (you face east while praying)
       { k:'altar', r:[XE - 1.25, 2.6, 1.25, 3.6], face:'W' },
     ],
-    chainH: [[IN0, G(14)], [H(14), G(33.5)], [G(33.5), XE]],
-    chainL: [[IN0, G(11)], [H(11), YS]],
+    chainH: [[IN0, G(14)], [H(14), G(28)], [H(28), XE]],
+    chainL: [[IN0, G(7)], [H(7), G(13)], [H(13), YS]],
     chainR: [[IN0, G(9)], [H(9), G(20)], [H(20), YS]],
     notes: [
-      '<b>Entry</b> from the lift lobby into a small foyer with a shoe cabinet, then the <b>Dining</b> (13\'8" × 7\'2") in the middle. The <b>Living</b> is behind a partition and is reached from the far end of the dining, so it stays private and out of view of the door.',
-      '<b>L-shaped Living</b> 19\'2" × 10\'1" plus a 9\'11" × 7\'1" garden bay, with 3 + 2 + 1 seating. The TV is on the wall shared with the master bedroom.',
-      '<b>Kitchen 9\'7" × 10\'8"</b> on the east, open to the dining. Cooktop on the east wall, sink back-to-back with the utility. <b>Common toilet</b> 5\'2" × 6\'8" faces it from across the dining, with a wash basin beside it.',
+      '<b>Entry</b> from the lift lobby into a closed <b>Foyer</b> (13\'8" × 5\'2") with a shoe cabinet and seat. Straight ahead is a solid wall. The Living door is in the far corner and the Dining is further in, so neither is in view of the main door. The <b>Common Toilet</b> (6\'2" × 5\'8") opens off the foyer.',
+      '<b>L-shaped Living + Dining</b> along the garden: Living 13\'8" × 15\'1" (3 + 2 + 1 seating, TV on the master bedroom wall) opens wide into the Dining 15\'1" × 8\'1". A crockery bay beside the dining holds the fridge, a wash basin and crockery.',
+      '<b>Kitchen 9\'7" × 10\'8"</b> on the east, open to the dining and the crockery bay. Cooktop on the east wall, sink back-to-back with the utility.',
       '<b>Utility 5\'2" × 8\'1"</b> on the north: an outside door from the lift lobby for the maids, plus an inside door from the kitchen. It fits the washing machine, dishwasher, utensil sink and a wash basin. <b>Puja</b> in the NE, with a door from the kitchen.',
-      '<b>Master Bedroom 13\'1" × 16\'1"</b> (elders) in the SW, bed head to the south. A dresser with wardrobes leads to the Master Toilet (7\'1" × 10\'1"). <b>One long garden balcony</b> (44\' × 4\') runs along the whole south wall.',
+      '<b>Master Bedroom 13\'1" × 15\'1"</b> (elders) in the SW, bed head to the south. Plain wardrobes run along the walls, with no separate dresser. A wardrobe passage leads to a roomy Master Toilet (13\'1" × 6\'1"). <b>One long garden balcony</b> (44\' × 4\') runs along the whole south wall.',
     ],
   },
 
@@ -404,8 +407,8 @@ const FLOORS = {
     chainR: [[IN0, G(9)], [H(9), G(15)], [H(15), YS]],
     notes: [
       '<b>Family Lounge</b> off the lift lobby, wrapping around to the garden. A <b>dry kitchen</b> 5\'2" × 7\'2" (fridge, induction, microwave, small sink) opens off it, over the 1st-floor common toilet so the plumbing stacks.',
-      '<b>Bedroom 1</b> (SW, 13\'1" × 16\'1"): attached toilet, study with wardrobe, garden balcony.',
-      '<b>Bedroom 2</b> (SE, 17\'1" × 12\'1"): study / dresser, attached toilet, wardrobe room, garden balcony. The toilet sits over the utility, not over the puja.',
+      '<b>Bedroom 1</b> (SW, 13\'1" × 17\'1"): attached toilet, study with wardrobe, garden balcony.',
+      '<b>Bedroom 2</b> (SE, 17\'1" × 13\'1"): study / dresser, attached toilet, wardrobe room, garden balcony. The toilet sits over the utility, not over the puja.',
     ],
   },
 
@@ -471,7 +474,7 @@ const FLOORS = {
     chainR: [[0, G(9.5) + EXT], [G(9.5) + EXT, SLAB.h]],
     notes: [
       '<b>Bedroom 3</b> (future kids\' room): attached toilet, study, two wardrobes.',
-      '<b>Theatre / Playroom</b> 13\'8" × 13\'1" off the foyer, with the screen on the west wall.',
+      '<b>Theatre / Playroom</b> 13\'8" × 14\'1" off the foyer, with the screen on the west wall.',
       '<b>Sundeck</b> right outside the terrace door. <b>Terrace garden</b> behind the theatre, with raised vegetable beds in full sun.',
       '<b>To confirm:</b> the height allowed for stilt + 3 floors on a 250 m² plot, and the lift machine room / overrun on the roof.',
     ],
