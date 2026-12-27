@@ -339,97 +339,94 @@ const FLOORS = {
   sf: {
     name: 'Second Floor — Two Bedrooms + Dry Kitchen',
     enclosed: [ { x:0, y:0, w:SLAB.w, h:SLAB.h } ],
-    balcony: [
-      { r:[0, SLAB.h, 14, 4],  label:'BEDROOM 1 BALCONY', at:[7, SLAB.h + 2.2] },
-      { r:[26, SLAB.h, 18, 4], label:'BEDROOM 2 BALCONY', at:[35, SLAB.h + 2.2] },
-    ],
-    planters: [ [0.4, SLAB.h + 3.15, 5.0, 0.7], [38.6, SLAB.h + 3.15, 5.0, 0.7] ],
+    balcony: [ { r:[0, SLAB.h, SLAB.w, 4], label:'GARDEN BALCONY — one long balcony along the south', at:[22, SLAB.h + 2.2] } ],
+    planters: [ [0.4, SLAB.h + 3.15, 5.0, 0.7], [36.6, SLAB.h + 3.15, 7.0, 0.7] ],
     rooms: [
-      { id:'study1',   name:'Study', sub:'Bedroom 1 suite', x:IN0, y:IN0, w:G(14) - IN0, h:G(12) - IN0, type:'room', ly:0.6 },
-      { id:'b1wic',    name:'Walk-in Closet', x:IN0, y:H(12), w:G(8) - IN0, h:G(19) - H(12), type:'room', fs:0.3, ly:0.6, lx:0.6 },
-      { id:'b1toilet', name:'Bedroom 1 Toilet', sub:'over 1F master toilet', x:H(8), y:H(12), w:G(14) - H(8), h:G(19) - H(12), type:'wet', fs:0.28, ly:0.9 },
-      { id:'bed1',     name:'Bedroom 1', x:IN0, y:H(19), w:G(14) - IN0, h:YS - H(19), type:'room', ly:-1.0 },
+      { id:'bed2',     name:'Bedroom 2', x:IN0, y:IN0, w:G(14) - IN0, h:G(16) - IN0, type:'room', ly:1.4 },
+      { id:'b2toilet', name:'Bedroom 2 Toilet', sub:'over 1F common toilet', x:H(14), y:H(10.5), w:G(19.5) - H(14), h:G(16) - H(10.5), type:'wet', fs:0.24, ly:0.4 },
       ...CORE(),
-      { id:'dryk',     name:'Dry Kitchen', sub:'ready cooking', x:H(14), y:H(7.5), w:G(19.5) - H(14), h:G(15) - H(7.5), type:'wet', fs:0.32, lx:0.9, ly:1.0, openTo:'lounge' },
-      { id:'lounge',   name:'Family Lounge', x:H(14), y:G(15), w:G(26) - H(14), h:YS - G(15), type:'room', ly:1.8, lx:-1.6 },
-      { id:'loungeB',  name:'Lounge (north)', x:H(19.5), y:H(9.5), w:G(33.5) - H(19.5), h:G(15) - H(9.5), type:'room', noLabel:true, joins:'lounge' },
-      { id:'loungeC',  name:'Foyer', x:H(19.5), y:H(7.5), w:G(28) - H(19.5), h:H(9.5) - H(7.5), type:'open', noLabel:true, joins:'lounge' },
-      { id:'bed2',     name:'Bedroom 2', x:H(26), y:H(15), w:XE - H(26), h:YS - H(15), type:'room', ly:-2.6, lx:-1.6 },
-      { id:'study2',   name:'Study / Dresser', x:H(33.5), y:H(9), w:XE - H(33.5), h:G(15) - H(9), type:'room', fs:0.34, ly:0.2 },
-      { id:'b2toilet', name:'Bedroom 2 Toilet', x:H(33.5), y:IN0, w:G(39) - H(33.5), h:G(9) - IN0, type:'wet', fs:0.28, ly:0.6 },
-      { id:'linen',    name:'Wardrobe', x:H(39), y:IN0, w:XE - H(39), h:G(9) - IN0, type:'room', fs:0.3, ly:1.4 },
+      { id:'study',    name:'Study', sub:'over 1F utility', x:H(33.5), y:IN0, w:XE - H(33.5), h:G(8) - IN0, type:'room', fs:0.4, ly:1.0 },
+      { id:'lounge',   name:'Family Lounge', x:H(20.5), y:G(18), w:G(31) - H(20.5), h:YS - G(18), type:'room', ly:-0.4, openTo:'loungeE' },
+      { id:'loungeN',  name:'Family Lounge (north)', x:H(20.5), y:G(16), w:G(28) - H(20.5), h:G(18) - G(16), type:'room', noLabel:true, joins:'lounge', openTo:'loungeE' },
+      { id:'foyer',    name:'Foyer', x:H(19.5), y:H(7.5), w:G(28) - H(19.5), h:G(16) - H(7.5), type:'open', fs:0.4, ly:-1.2, joins:'lounge' },
+      { id:'foyerW',   name:'Foyer (to bedroom 2)', x:H(14), y:H(7.5), w:H(19.5) - H(14), h:G(10.5) - H(7.5), type:'open', noLabel:true, joins:'foyer' },
+      { id:'loungeE',  name:'Breakfast / Games', x:G(28), y:H(9.5), w:XE - G(28), h:G(18) - H(9.5), type:'room', fs:0.42, lx:2.0, ly:1.4, joins:'lounge' },
+      { id:'loungeNE', name:'Lounge (nook)', x:H(33.5), y:H(8), w:XE - H(33.5), h:H(9.5) - H(8), type:'room', noLabel:true, joins:'loungeE' },
+      { id:'dryk',     name:'Dry Kitchen', sub:'over the 1F kitchen', x:H(31), y:H(18), w:XE - H(31), h:YS - H(18), type:'wet', fs:0.42, ly:0.2, lx:-1.0 },
+      { id:'bed1',     name:'Bedroom 1', x:H(6), y:H(16), w:G(20.5) - H(6), h:YS - H(16), type:'room', ly:1.2 },
+      { id:'b1wic',    name:'Walk-in Closet', x:IN0, y:H(16), w:G(6) - IN0, h:G(20.5) - H(16), type:'room', fs:0.26, ly:0.4, lx:0.6 },
+      { id:'b1toilet', name:'Bedroom 1 Toilet', x:IN0, y:H(20.5), w:G(6) - IN0, h:YS - H(20.5), type:'wet', fs:0.26, ly:-1.2, lx:0.5 },
     ],
     doors: [
-      { wall:'h', at:G(7.5), t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'ENTRY' },
-      { wall:'v', at:G(14),  t:PART, from:20.0, to:22.8, hinge:'from', swing:-1 },   // bedroom 1 (from the lounge)
-      { wall:'h', at:G(19),  t:PART, from:3.2,  to:5.6,  hinge:'from', swing:-1 },   // walk-in closet <- bedroom 1
-      { wall:'v', at:G(8),   t:PART, from:16.3, to:18.6, hinge:'to', swing:+1 },     // bedroom 1 toilet <- closet (west side)
-      { wall:'v', at:G(26),  t:PART, from:16.0, to:18.8, hinge:'from', swing:+1 },   // bedroom 2 (from the lounge)
-      { wall:'h', at:G(9),   t:PART, from:34.0, to:36.2, hinge:'from', swing:-1 },   // bedroom 2 toilet (from the dresser)
+      { wall:'h', at:G(7.5),  t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'ENTRY' },
+      { wall:'v', at:G(14),   t:PART, from:7.8,  to:10.2, hinge:'from', swing:-1 },   // bedroom 2 (from the foyer)
+      { wall:'v', at:G(14),   t:PART, from:12.6, to:14.8, hinge:'to',   swing:+1 },   // bedroom 2 toilet
+      { wall:'h', at:G(8),    t:PART, from:34.0, to:36.4, hinge:'from', swing:-1 },   // study (from the lounge)
+      { wall:'v', at:G(20.5), t:PART, from:17.0, to:19.8, hinge:'from', swing:-1 },   // bedroom 1 (from the lounge)
+      { wall:'v', at:G(6),    t:PART, from:17.8, to:20.0, hinge:'to',   swing:-1 },   // walk-in closet <- bedroom 1
+      { wall:'h', at:G(20.5), t:PART, from:3.3,  to:5.6,  hinge:'to',   swing:+1 },   // bedroom 1 toilet <- closet
     ],
     openings: [
       ...CORE_OPEN(),
-      { wall:'h', at:G(12), t:PART, from:3.2,  to:6.4 },              // closet -> study
-      { wall:'h', at:G(15), t:PART, from:34.0, to:38.0 },             // bedroom 2 -> study / dresser
-      { wall:'h', at:G(9),  t:PART, from:39.6, to:42.6 },             // study / dresser -> wardrobe
-      { wall:'h', at:YS, t:EXT, from:9.2,  to:12.8, slide:true },     // bedroom 1 -> balcony
-      { wall:'h', at:YS, t:EXT, from:36.0, to:41.0, slide:true },     // bedroom 2 -> balcony
+      { wall:'h', at:G(18), t:PART, from:32.0, to:40.5 },                // breakfast -> dry kitchen
+      { wall:'h', at:YS, t:EXT, from:8.0,  to:14.0, slide:true },      // bedroom 1 -> balcony
+      { wall:'h', at:YS, t:EXT, from:21.5, to:29.5, slide:true },      // lounge -> balcony
+      { wall:'h', at:YS, t:EXT, from:31.6, to:34.2, slide:true },      // dry kitchen -> balcony
     ],
     windows: [
-      { wall:'h', at:0,  t:EXT, from:2.5,  to:11.5 },              // study N
-      { wall:'v', at:0,  t:EXT, from:2.5,  to:9.5 },               // study W
-      { wall:'v', at:0,  t:EXT, from:21.0, to:26.0 },              // bedroom 1 W
+      { wall:'h', at:0,  t:EXT, from:9.8,  to:12.8 },              // bedroom 2 N
+      { wall:'v', at:0,  t:EXT, from:8.5,  to:14.0 },              // bedroom 2 W
+      { wall:'v', at:0,  t:EXT, from:17.0, to:19.5, vent:true },   // closet W
+      { wall:'v', at:0,  t:EXT, from:22.5, to:26.0, vent:true },   // bedroom 1 toilet W
       { wall:'h', at:0,  t:EXT, from:16.0, to:22.0 },              // stair N
       { wall:'h', at:0,  t:EXT, from:29.5, to:32.0 },              // lift lobby N
-      { wall:'h', at:0,  t:EXT, from:34.2, to:36.4, vent:true },   // bedroom 2 toilet N
-      { wall:'h', at:0,  t:EXT, from:40.0, to:42.4, vent:true },   // wardrobe N
-      { wall:'v', at:XE, t:EXT, from:10.5, to:13.5 },              // study 2 E
-      { wall:'v', at:XE, t:EXT, from:16.4, to:18.0 },              // bedroom 2 E
-      { wall:'h', at:YS, t:EXT, from:16.5, to:24.5 },              // lounge S (garden)
-      { wall:'h', at:YS, t:EXT, from:28.0, to:33.0 },              // bedroom 2 S
+      { wall:'h', at:0,  t:EXT, from:35.0, to:41.5 },              // study N
+      { wall:'v', at:XE, t:EXT, from:2.0,  to:6.5 },               // study E
+      { wall:'v', at:XE, t:EXT, from:10.0, to:17.0 },              // breakfast E
+      { wall:'v', at:XE, t:EXT, from:25.0, to:27.5 },              // dry kitchen E
+      { wall:'h', at:YS, t:EXT, from:36.0, to:40.5 },              // dry kitchen S
     ],
     columns: [],
     furn: [
-      // bedroom 1
-      { k:'bed', r:[2.6, YS - 6.5, 5, 6.5], head:'S' },
-      { k:'ctable', r:[1.1, YS - 1.4, 1.1, 1.4] }, { k:'ctable', r:[7.9, YS - 1.4, 1.1, 1.4] },
-      // walk-in closet (wardrobes on the west wall) and toilet, stacked on the 1st floor's
-      { k:'wardrobe', r:[IN0, H(12), 2, G(19) - H(12)], face:'E' },
-      { k:'shower', r:[H(8), H(12), 3.0, 3.2] }, { k:'basin', r:[G(14) - 1.3, 15.8, 1.3, 1.6], face:'W' }, { k:'wc', r:[12.1, H(12), 1.6, 2.3], face:'S' },
-      // study (over the 1st-floor living)
-      { k:'ctable', r:[3.0, IN0, 5.0, 2], label:'Study desk', fs:0.22 },
-      { k:'wardrobe', r:[G(14) - 1.2, 1.0, 1.2, 6.0], face:'W', label:'Books', fs:0.22 },
-      { k:'sofa', r:[IN0, 5.6, 2.8, 5.6], face:'E' },
-      // dry kitchen (over the 1st-floor common toilet, so the plumbing stacks)
-      { k:'counter', r:[H(14), H(7.5), 2, G(15) - H(7.5)] },
-      { k:'hob', r:[H(14), 9.2, 2, 2.2], face:'E' },
-      { k:'sink', r:[H(14), 11.8, 2, 2.0], face:'E' },
-      { k:'fridge', r:[16.9, H(7.5), 2.3, 2.3], face:'S', label:'Fridge', fs:0.22 },
+      // bedroom 2 (NW) — bed head on the north wall, wardrobe on the stair wall
+      { k:'bed', r:[3.4, IN0, 5, 6.5], head:'N' },
+      { k:'ctable', r:[2.1, IN0, 1.2, 1.4] }, { k:'ctable', r:[8.5, IN0, 1.2, 1.4] },
+      { k:'wardrobe', r:[G(14) - 2, 1.0, 2, 6.2], face:'W' },
+      { k:'ctable', r:[IN0, G(16) - 2, 4.5, 2], label:'Desk', fs:0.22 },
+      { k:'basin', r:[15.2, H(10.5), 1.6, 1.3], face:'S' }, { k:'shower', r:[17.0, H(10.5), G(19.5) - 17.0, 2.6] }, { k:'wc', r:[17.6, G(16) - 2.3, 1.6, 2.3], face:'N' },
+      // foyer
+      { k:'wardrobe', r:[19.9, H(7.5), 4.2, 1.1], face:'S', label:'Shoes', fs:0.22 },
+      // bedroom 1 (SW) — same walls as the master below
+      { k:'bed', r:[9.5, H(16), 5, 6.5], head:'N' },
+      { k:'ctable', r:[8.2, H(16), 1.2, 1.4] }, { k:'ctable', r:[14.6, H(16), 1.2, 1.4] },
+      { k:'wardrobe', r:[IN0, H(16), 2, G(20.5) - H(16)], face:'E' },
+      { k:'basin', r:[IN0, 21.2, 1.3, 1.6], face:'E' }, { k:'wc', r:[IN0, 23.3, 2.3, 1.6], face:'E' },
+      { k:'shower', r:[2.6, YS - 3.2, G(6) - 2.6, 3.2] },
       // family lounge
-      { k:'tv', r:[H(14), 20.8, 1.25, 4.6], face:'E' },
-      { k:'sofa', r:[22.4, 19.6, 3, 7], face:'W' },
-      { k:'sofa', r:[16.4, 24.2, 4.2, 2.8], face:'N' },
-      { k:'ctable', r:[17.4, 20.8, 2.8, 2.6] },
-      { k:'ctable', r:[27.6, 10.6, 4.4, 2.4], label:'Games table', fs:0.24 },
-      { k:'wardrobe', r:[19.9, H(7.5), 4.2, 1.0], face:'S', label:'Shoes', fs:0.22 },
-      // bedroom 2 — 17'1" × 12'1", headboard on the east wall
-      { k:'bed', r:[XE - 6.5, 18.6, 6.5, 5], head:'E' },
-      { k:'ctable', r:[XE - 1.4, 17.0, 1.4, 1.4] }, { k:'ctable', r:[XE - 1.4, 23.8, 1.4, 1.4] },
-      { k:'wardrobe', r:[H(26), 19.8, 2, 6.8], face:'E' },
-      { k:'sofa', r:[29.0, 15.5, 2.6, 2.6], face:'S' },
-      { k:'ctable', r:[XE - 2, 10.0, 2, 4.4], label:'Desk', fs:0.22 },
-      { k:'ctable', r:[H(33.5), 10.0, 1.5, 4.0], label:'Dresser', fs:0.2 },
-      { k:'wardrobe', r:[H(39), IN0, XE - H(39), 2], face:'S' },
-      // bedroom 2 toilet (over the 1st-floor utility, not over the puja)
-      { k:'basin', r:[H(33.5), 1.0, 1.3, 1.7], face:'E' }, { k:'wc', r:[37.0, IN0, 1.6, 2.3], face:'S' }, { k:'shower', r:[36.6, 5.4, G(39) - 36.6, G(9) - 5.4] },
+      { k:'tv', r:[H(20.5), 21.4, 1.2, 4.6], face:'E' },
+      { k:'sofa', r:[25.0, 20.0, 2.8, 6.6], face:'W' },
+      { k:'ctable', r:[22.4, 22.0, 2.0, 3.4] },
+      // breakfast / games
+      { k:'table', r:[31.0, 13.4, 5, 3] },
+      { k:'ctable', r:[38.6, 10.4, 3.6, 2.4], label:'Games table', fs:0.22 },
+      // dry kitchen (SE), directly over the 1st-floor kitchen
+      { k:'counter', r:[XE - 2, H(18), 2, YS - H(18)] },
+      { k:'counter', r:[34.6, YS - 2, XE - 2 - 34.6, 2] },
+      { k:'hob', r:[XE - 2, 20.8, 2, 2.2], face:'W' },
+      { k:'sink', r:[37.4, YS - 2, 2.4, 2], face:'N' },
+      { k:'fridge', r:[H(31), 21.0, 2.3, 2.4], face:'E', label:'Fridge', fs:0.22 },
+      // study (NE)
+      { k:'ctable', r:[37.0, IN0, 5.0, 2], label:'Desk', fs:0.22 },
+      { k:'wardrobe', r:[XE - 1.2, 2.6, 1.2, 4.6], face:'W', label:'Books', fs:0.22 },
     ],
-    chainH: [[IN0, G(14)], [H(14), G(26)], [H(26), XE]],
-    chainL: [[IN0, G(12)], [H(12), G(19)], [H(19), YS]],
-    chainR: [[IN0, G(9)], [H(9), G(15)], [H(15), YS]],
+    chainH: [[IN0, G(6)], [H(6), G(20.5)], [H(20.5), G(31)], [H(31), XE]],
+    chainL: [[IN0, G(16)], [H(16), G(20.5)], [H(20.5), YS]],
+    chainR: [[IN0, G(8)], [H(8), G(18)], [H(18), YS]],
     notes: [
-      '<b>Family Lounge</b> off the lift lobby, wrapping around to the garden. A <b>dry kitchen</b> 5\'2" × 7\'2" (fridge, induction, microwave, small sink) opens off it, over the 1st-floor common toilet so the plumbing stacks.',
-      '<b>Bedroom 1 suite</b> (west side): bedroom in the SW (13\'1" × 9\'1") with the garden balcony, then a walk-in closet, then a study in the NW (13\'1" × 11\'1"). The toilet opens off the closet. Every wall and the toilet sit directly above the 1st floor, so the plumbing stacks: the 2F toilet is directly over the 1F master toilet.',
-      '<b>Bedroom 2</b> (SE, 17\'1" × 13\'1"): study / dresser, attached toilet, wardrobe room, garden balcony. The toilet sits over the utility, not over the puja.',
+      '<b>Walls and wet areas stack on the 1st floor:</b> the dry kitchen sits over the kitchen, the Bedroom 1 toilet over the master toilet, the Bedroom 2 toilet over the common toilet, and the study over the utility.',
+      '<b>Dry kitchen (SE)</b> 12\'1" × 10\'1" (induction, microwave, fridge, sink), open to a breakfast / games area, with a door to the balcony.',
+      '<b>Bedroom 1 (SW)</b> 14\'1" × 12\'1": walk-in closet and toilet along the west wall, balcony door. <b>Bedroom 2 (NW)</b> 13\'1" × 15\'1" with an attached toilet.',
+      '<b>Family lounge</b> off the foyer, opening onto the long south balcony. <b>Study</b> in the NE.',
     ],
   },
 
