@@ -347,9 +347,10 @@ const FLOORS = {
     ],
     planters: [ [0.4, SLAB.h + 3.15, 5.0, 0.7], [38.6, SLAB.h + 3.15, 5.0, 0.7] ],
     rooms: [
-      { id:'b1toilet', name:'Bedroom 1 Toilet', x:IN0, y:IN0, w:G(8) - IN0, h:G(11) - IN0, type:'wet', fs:0.34, ly:-1.6 },
-      { id:'study1',   name:'Study', x:H(8), y:IN0, w:G(14) - H(8), h:G(11) - IN0, type:'room', fs:0.4, lx:-0.9, ly:0.6 },
-      { id:'bed1',     name:'Bedroom 1', x:IN0, y:H(11), w:G(14) - IN0, h:YS - H(11), type:'room', ly:-2.6 },
+      { id:'study1',   name:'Study', sub:'Bedroom 1 suite', x:IN0, y:IN0, w:G(14) - IN0, h:G(12) - IN0, type:'room', ly:0.6 },
+      { id:'b1wic',    name:'Walk-in Closet', x:IN0, y:H(12), w:G(8) - IN0, h:G(19) - H(12), type:'room', fs:0.3, ly:0.6, lx:0.6 },
+      { id:'b1toilet', name:'Bedroom 1 Toilet', sub:'over 1F master toilet', x:H(8), y:H(12), w:G(14) - H(8), h:G(19) - H(12), type:'wet', fs:0.28, ly:0.9 },
+      { id:'bed1',     name:'Bedroom 1', x:IN0, y:H(19), w:G(14) - IN0, h:YS - H(19), type:'room', ly:-1.0 },
       ...CORE(),
       { id:'dryk',     name:'Dry Kitchen', sub:'ready cooking', x:H(14), y:H(7.5), w:G(19.5) - H(14), h:G(15) - H(7.5), type:'wet', fs:0.32, lx:0.9, ly:1.0, openTo:'lounge' },
       { id:'lounge',   name:'Family Lounge', x:H(14), y:G(15), w:G(26) - H(14), h:YS - G(15), type:'room', ly:1.8, lx:-1.6 },
@@ -362,21 +363,26 @@ const FLOORS = {
     ],
     doors: [
       { wall:'h', at:G(7.5), t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'ENTRY' },
-      { wall:'v', at:G(14),  t:PART, from:17.6, to:20.4, hinge:'from', swing:-1 },   // bedroom 1 (from the lounge)
-      { wall:'v', at:G(8),   t:PART, from:2.0,  to:4.4,  hinge:'from', swing:-1 },   // bedroom 1 toilet
+      { wall:'v', at:G(14),  t:PART, from:20.0, to:22.8, hinge:'from', swing:-1 },   // bedroom 1 (from the lounge)
+      { wall:'h', at:G(19),  t:PART, from:3.2,  to:5.6,  hinge:'from', swing:-1 },   // walk-in closet <- bedroom 1
+      { wall:'v', at:G(8),   t:PART, from:16.3, to:18.6, hinge:'to', swing:+1 },     // bedroom 1 toilet <- closet (west side)
       { wall:'v', at:G(26),  t:PART, from:16.0, to:18.8, hinge:'from', swing:+1 },   // bedroom 2 (from the lounge)
       { wall:'h', at:G(9),   t:PART, from:34.0, to:36.2, hinge:'from', swing:-1 },   // bedroom 2 toilet (from the dresser)
     ],
     openings: [
       ...CORE_OPEN(),
-      { wall:'h', at:G(11), t:PART, from:8.6,  to:13.2 },             // bedroom 1 -> study
+      { wall:'h', at:G(12), t:PART, from:3.2,  to:6.4 },              // closet -> study
       { wall:'h', at:G(15), t:PART, from:34.0, to:38.0 },             // bedroom 2 -> study / dresser
       { wall:'h', at:G(9),  t:PART, from:39.6, to:42.6 },             // study / dresser -> wardrobe
-      { wall:'h', at:YS, t:EXT, from:9.0,  to:12.8, slide:true },     // bedroom 1 -> balcony
+      { wall:'h', at:YS, t:EXT, from:9.2,  to:12.8, slide:true },     // bedroom 1 -> balcony
       { wall:'h', at:YS, t:EXT, from:36.0, to:41.0, slide:true },     // bedroom 2 -> balcony
     ],
     windows: [
-      ...WEST_WIN(),
+      { wall:'h', at:0,  t:EXT, from:2.5,  to:11.5 },              // study N
+      { wall:'v', at:0,  t:EXT, from:2.5,  to:9.5 },               // study W
+      { wall:'v', at:0,  t:EXT, from:21.0, to:26.0 },              // bedroom 1 W
+      { wall:'h', at:0,  t:EXT, from:16.0, to:22.0 },              // stair N
+      { wall:'h', at:0,  t:EXT, from:29.5, to:32.0 },              // lift lobby N
       { wall:'h', at:0,  t:EXT, from:34.2, to:36.4, vent:true },   // bedroom 2 toilet N
       { wall:'h', at:0,  t:EXT, from:40.0, to:42.4, vent:true },   // wardrobe N
       { wall:'v', at:XE, t:EXT, from:10.5, to:13.5 },              // study 2 E
@@ -387,11 +393,15 @@ const FLOORS = {
     columns: [],
     furn: [
       // bedroom 1
-      { k:'bed', r:[2.0, YS - 6.5, 5, 6.5], head:'S' },
-      { k:'ctable', r:[0.85, YS - 1.4, 1.0, 1.4] }, { k:'ctable', r:[7.1, YS - 1.4, 1.1, 1.4] },
-      { k:'wardrobe', r:[G(14) - 2, 1.0, 2, 7.6], face:'W' },
-      { k:'ctable', r:[8.4, IN0, 3.0, 2], label:'Study desk', fs:0.22 },
-      ...WTOILET(),
+      { k:'bed', r:[2.6, YS - 6.5, 5, 6.5], head:'S' },
+      { k:'ctable', r:[1.1, YS - 1.4, 1.1, 1.4] }, { k:'ctable', r:[7.9, YS - 1.4, 1.1, 1.4] },
+      // walk-in closet (wardrobes on the west wall) and toilet, stacked on the 1st floor's
+      { k:'wardrobe', r:[IN0, H(12), 2, G(19) - H(12)], face:'E' },
+      { k:'shower', r:[H(8), H(12), 3.0, 3.2] }, { k:'basin', r:[G(14) - 1.3, 15.8, 1.3, 1.6], face:'W' }, { k:'wc', r:[12.1, H(12), 1.6, 2.3], face:'S' },
+      // study (over the 1st-floor living)
+      { k:'ctable', r:[3.0, IN0, 5.0, 2], label:'Study desk', fs:0.22 },
+      { k:'wardrobe', r:[G(14) - 1.2, 1.0, 1.2, 6.0], face:'W', label:'Books', fs:0.22 },
+      { k:'sofa', r:[IN0, 5.6, 2.8, 5.6], face:'E' },
       // dry kitchen (over the 1st-floor common toilet, so the plumbing stacks)
       { k:'counter', r:[H(14), H(7.5), 2, G(15) - H(7.5)] },
       { k:'hob', r:[H(14), 9.2, 2, 2.2], face:'E' },
@@ -416,11 +426,11 @@ const FLOORS = {
       { k:'basin', r:[H(33.5), 1.0, 1.3, 1.7], face:'E' }, { k:'wc', r:[37.0, IN0, 1.6, 2.3], face:'S' }, { k:'shower', r:[36.6, 5.4, G(39) - 36.6, G(9) - 5.4] },
     ],
     chainH: [[IN0, G(14)], [H(14), G(26)], [H(26), XE]],
-    chainL: [[IN0, G(11)], [H(11), YS]],
+    chainL: [[IN0, G(12)], [H(12), G(19)], [H(19), YS]],
     chainR: [[IN0, G(9)], [H(9), G(15)], [H(15), YS]],
     notes: [
       '<b>Family Lounge</b> off the lift lobby, wrapping around to the garden. A <b>dry kitchen</b> 5\'2" × 7\'2" (fridge, induction, microwave, small sink) opens off it, over the 1st-floor common toilet so the plumbing stacks.',
-      '<b>Bedroom 1</b> (SW, 13\'1" × 17\'1"): attached toilet, study with wardrobe, garden balcony.',
+      '<b>Bedroom 1 suite</b> (west side): bedroom in the SW (13\'1" × 9\'1") with the garden balcony, then a walk-in closet, then a study in the NW (13\'1" × 11\'1"). The toilet opens off the closet. Every wall and the toilet sit directly above the 1st floor, so the plumbing stacks: the 2F toilet is directly over the 1F master toilet.',
       '<b>Bedroom 2</b> (SE, 17\'1" × 13\'1"): study / dresser, attached toilet, wardrobe room, garden balcony. The toilet sits over the utility, not over the puja.',
     ],
   },
@@ -439,9 +449,10 @@ const FLOORS = {
       [42.8, 11.0, 0.8, 16.4], [35.0, 0.3, 8.0, 0.7],
     ],
     rooms: [
-      { id:'ktoilet', name:'Bedroom 3 Toilet', x:IN0, y:IN0, w:G(8) - IN0, h:G(11) - IN0, type:'wet', fs:0.34, ly:-1.6 },
-      { id:'study3',  name:'Study', x:H(8), y:IN0, w:G(14) - H(8), h:G(11) - IN0, type:'room', fs:0.4, lx:-0.9, ly:0.6 },
-      { id:'kids',    name:'Bedroom 3', sub:'(future kids room)', x:IN0, y:H(11), w:G(14) - IN0, h:YS - H(11), type:'room', ly:-2.6 },
+      { id:'study3',  name:'Study', sub:'Bedroom 3 suite', x:IN0, y:IN0, w:G(14) - IN0, h:G(12) - IN0, type:'room', ly:0.6 },
+      { id:'k3wic',   name:'Walk-in Closet', x:IN0, y:H(12), w:G(8) - IN0, h:G(19) - H(12), type:'room', fs:0.3, ly:0.6, lx:0.6 },
+      { id:'ktoilet', name:'Bedroom 3 Toilet', sub:'over 2F toilet', x:H(8), y:H(12), w:G(14) - H(8), h:G(19) - H(12), type:'wet', fs:0.28, ly:0.9 },
+      { id:'kids',    name:'Bedroom 3', sub:'(future kids room)', x:IN0, y:H(19), w:G(14) - IN0, h:YS - H(19), type:'room', ly:-1.0 },
       ...CORE(),
       { id:'foyer',   name:'Foyer', x:H(14), y:H(7.5), w:G(28) - H(14), h:G(14) - H(7.5), type:'open', fs:0.42, ly:0.6 },
       { id:'theatre', name:'Theatre / Playroom', x:H(14), y:H(14), w:G(28) - H(14), h:YS - H(14), type:'room', fs:0.5, ly:-1.0, lx:0.6 },
@@ -449,16 +460,20 @@ const FLOORS = {
     doors: [
       { wall:'h', at:G(7.5),  t:PART, from:24.6, to:27.5, hinge:'from', swing:+1, label:'ENTRY' },
       { wall:'v', at:G(33.5), t:EXT,  from:1.0,  to:3.5,  hinge:'from', swing:+1, label:'TERRACE' },  // lift lobby -> sundeck
-      { wall:'v', at:G(14),   t:PART, from:11.4, to:13.7, hinge:'from', swing:-1 },   // bedroom 3 (from the foyer)
-      { wall:'v', at:G(8),    t:PART, from:2.0,  to:4.4,  hinge:'from', swing:-1 },   // toilet
+      { wall:'v', at:G(14),   t:PART, from:8.4,  to:11.2, hinge:'from', swing:-1 },   // bedroom 3 suite (study, from the foyer)
+      { wall:'h', at:G(19),   t:PART, from:3.2,  to:5.6,  hinge:'from', swing:-1 },   // walk-in closet <- bedroom 3
+      { wall:'v', at:G(8),    t:PART, from:16.3, to:18.6, hinge:'to', swing:+1 },     // toilet <- closet (west side)
       { wall:'h', at:G(14),   t:PART, from:17.0, to:20.0, hinge:'from', swing:+1 },   // theatre (from the foyer)
     ],
     openings: [
       ...CORE_OPEN(),
-      { wall:'h', at:G(11), t:PART, from:9.0, to:13.2 },             // bedroom 3 -> study
+      { wall:'h', at:G(12), t:PART, from:3.2, to:6.4 },              // closet -> study
     ],
     windows: [
-      ...WEST_WIN(),
+      { wall:'h', at:0,     t:EXT, from:2.5,  to:11.5 },             // study N
+      { wall:'v', at:0,     t:EXT, from:2.5,  to:9.5 },              // study W
+      { wall:'h', at:0,     t:EXT, from:16.0, to:22.0 },             // stair N
+      { wall:'h', at:0,     t:EXT, from:29.5, to:32.0 },             // lift lobby N
       { wall:'v', at:0,     t:EXT, from:21.5, to:25.0 },             // bedroom 3 W
       { wall:'h', at:YS,    t:EXT, from:9.5,  to:12.5 },             // bedroom 3 S
       { wall:'h', at:YS,    t:EXT, from:16.5, to:25.5 },             // theatre S (blackout curtains)
@@ -468,10 +483,10 @@ const FLOORS = {
     furn: [
       { k:'bed', r:[1.0, YS - 6.5, 3.25, 6.5], head:'S' }, { k:'bed', r:[5.25, YS - 6.5, 3.25, 6.5], head:'S' },
       { k:'ctable', r:[4.35, YS - 1.4, 0.8, 1.4] },
-      { k:'wardrobe', r:[G(14) - 2, 15.2, 2, 5.5], face:'W' },
-      { k:'wardrobe', r:[G(14) - 2, 1.0, 2, 7.6], face:'W' },
-      { k:'ctable', r:[8.4, IN0, 3.0, 2], label:'Study desk', fs:0.22 },
-      ...WTOILET(),
+      { k:'wardrobe', r:[IN0, H(12), 2, G(19) - H(12)], face:'E' },
+      { k:'shower', r:[H(8), H(12), 3.0, 3.2] }, { k:'basin', r:[G(14) - 1.3, 15.8, 1.3, 1.6], face:'W' }, { k:'wc', r:[12.1, H(12), 1.6, 2.3], face:'S' },
+      { k:'ctable', r:[2.0, IN0, 6.5, 2], label:'Study desks (2)', fs:0.22 },
+      { k:'wardrobe', r:[IN0, 4.0, 1.2, 6.0], face:'E', label:'Books', fs:0.22 },
       { k:'tv', r:[H(14), 17.5, 1.0, 6.0], face:'E' },
       { k:'sofa', r:[24.4, 17.0, 3, 7], face:'W', label:'Recliner sofa', fs:0.24 },
       { k:'wardrobe', r:[16.0, YS - 1.5, 6.0, 1.5], face:'N', label:'Toys', fs:0.24 },
@@ -482,11 +497,11 @@ const FLOORS = {
       { k:'ctable', r:[36.2, 4.2, 1.4, 1.4] },
       { k:'ctable', r:[41.6, 11.0, 1.0, 1.0], label:'Tap', fs:0.22 },
     ],
-    chainH: [[IN0, G(8)], [H(8), G(14)], [H(14), G(28)], [G(28) + EXT, SLAB.w]],
-    chainL: [[IN0, G(11)], [H(11), YS]],
+    chainH: [[IN0, G(14)], [H(14), G(28)], [G(28) + EXT, SLAB.w]],
+    chainL: [[IN0, G(12)], [H(12), G(19)], [H(19), YS]],
     chainR: [[0, G(9.5) + EXT], [G(9.5) + EXT, SLAB.h]],
     notes: [
-      '<b>Bedroom 3</b> (future kids\' room): attached toilet, study, two wardrobes.',
+      '<b>Bedroom 3 suite</b> (future kids\' room), same layout as the floors below: study in the NW (entered from the foyer), then a walk-in closet, then the bedroom in the SW. The toilet opens off the closet and sits directly over the 2F and 1F toilets.',
       '<b>Theatre / Playroom</b> 13\'8" × 14\'1" off the foyer, with the screen on the west wall.',
       '<b>Sundeck</b> right outside the terrace door. <b>Terrace garden</b> behind the theatre, with raised vegetable beds in full sun.',
       '<b>To confirm:</b> the height allowed for stilt + 3 floors on a 250 m² plot, and the lift machine room / overrun on the roof.',
